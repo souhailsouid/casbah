@@ -11,7 +11,7 @@ docs/             PLAN-BACKEND-RESERVATIONS.md (architecture et phasage)
 maquette/         maquette HTML d'origine
 ```
 
-Site en ligne : **https://souhailsouid.github.io/casbah/** (déployé à chaque push sur `main`).
+Site en ligne : **https://la-casbah.eu** (GitHub Pages, déployé à chaque push sur `main` ; domaine et DNS chez OVH).
 
 ## Démarrer
 

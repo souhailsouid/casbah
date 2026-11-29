@@ -1,5 +1,5 @@
 # Déploiement automatique du site (apps/web) sur GitHub Pages à chaque push sur main.
-# Site servi sur https://souhailsouid.github.io/casbah/
+# Site servi sur https://la-casbah.eu (domaine OVH, zone DNS : @ → IP GitHub Pages, www → CNAME souhailsouid.github.io).
 name: Déployer le site (GitHub Pages)
 
 on:
@@ -33,10 +33,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @casbah/shared build
-      - name: Build (export statique sous /casbah)
+      - name: Build (export statique à la racine du domaine)
         run: pnpm --filter @casbah/web build
         env:
-          BASE_PATH: /casbah
           # Variables de dépôt (Settings → Secrets and variables → Actions → Variables).
           # Vides = site en mode démo, admin désactivé.
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
