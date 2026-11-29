@@ -34,6 +34,12 @@ export const decisionSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 
+/** Message libre du marchand au client (e-mail envoyé par l'API). */
+export const customerMessageSchema = z.object({
+  subject: z.string().trim().min(3).max(150),
+  text: z.string().trim().min(5).max(3000),
+});
+
 export const listReservationsQuerySchema = z.object({
   status: z.enum(["pending", "confirmed", "declined", "cancelled", "no_show", "completed"]).optional(),
   from: z.string().regex(DATE_RE).optional(),

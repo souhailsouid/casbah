@@ -32,6 +32,8 @@ export const adminApi = {
   confirm: (id: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/confirm`, { method: "POST", body: "{}" }),
   decline: (id: string, reason?: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/decline`, { method: "POST", body: JSON.stringify({ reason }) }),
   cancel: (id: string, reason?: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/cancel`, { method: "POST", body: JSON.stringify({ reason }) }),
+  message: (id: string, subject: string, text: string) =>
+    adminFetch<{ notification: NotificationLog }>(`/reservations/${id}/message`, { method: "POST", body: JSON.stringify({ subject, text }) }),
   noShow: (id: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/no-show`, { method: "POST", body: "{}" }),
   restaurant: () => adminFetch<Restaurant>("/restaurant"),
   updateRestaurant: (patch: Partial<Restaurant>) => adminFetch<Restaurant>("/restaurant", { method: "PUT", body: JSON.stringify(patch) }),

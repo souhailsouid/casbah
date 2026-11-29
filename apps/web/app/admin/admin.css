@@ -141,3 +141,7 @@
 .adm-contact textarea:focus { border-color: var(--or); }
 .adm-contact .small { font-size: 12px; }
 .adm-contact .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-contact .subj { display: flex; flex-direction: column; gap: 6px; }
+.adm-contact .subj span { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .26em; color: var(--or); }
+.adm-contact .subj input { background: rgba(19,13,7,.6); border: 1px solid rgba(201,164,92,.3); color: var(--sable); font-family: "Figtree", sans-serif; font-size: 14px; padding: 10px 12px; outline: none; }
+.adm-contact .subj input:focus { border-color: var(--or); }

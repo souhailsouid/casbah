@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { RESTAURANT_ID, decisionSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
+import { RESTAURANT_ID, customerMessageSchema, decisionSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
 import { requireAdmin, requireAuth } from "../infra/auth/auth-middleware.js";
 import { getReservation, listReservations, transition } from "../domain/reservations.js";
 import { getRestaurant, updateRestaurant } from "../domain/restaurant.js";
-import { notificationsFor, notify } from "../infra/notifications/notify.js";
+import { notificationsFor, notify, sendCustomerMessage } from "../infra/notifications/notify.js";
 
 const idParams = z.object({ id: z.string().min(1).max(64) });
 
@@ -56,6 +56,16 @@ export async function adminRoutes(app: FastifyInstance) {
     const res = await transition(req.params.id, "cancelled", `admin:${req.user!.uid}`, req.body?.reason);
     await notify("reservation.cancelled", res, { reason: req.body?.reason, byRestaurant: true });
     return { reservation: res };
+  });
+
+  // Message libre au client, envoyé par e-mail depuis reservations@… (réponse vers le restaurant).
+  r.post("/reservations/:id/message", { schema: { params: idParams, body: customerMessageSchema } }, async (req, reply) => {
+    const res = await getReservation(req.params.id);
+    if (!res) return reply.code(404).send({ code: "not_found", message: "Réservation introuvable" });
+    if (!res.customer.email) return reply.code(400).send({ code: "no_email", message: "Ce client n'a pas laissé d'e-mail." });
+    const notification = await sendCustomerMessage(res, req.body);
+    if (notification.status === "failed") return reply.code(502).send({ code: "send_failed", message: `Envoi impossible : ${notification.error ?? "erreur inconnue"}` });
+    return { notification };
   });
 
   r.post("/reservations/:id/no-show", { schema: { params: idParams } }, async (req) => {

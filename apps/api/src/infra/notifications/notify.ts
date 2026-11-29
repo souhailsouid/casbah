@@ -3,14 +3,14 @@ import { getDb } from "../firestore/client.js";
 import { getRestaurant } from "../../domain/restaurant.js";
 import { buildIcs, sendEmail } from "./email.js";
 import { sendWhatsappTemplate } from "./whatsapp.js";
-import { buildMessage, type Audience } from "./templates.js";
+import { buildCustomMessage, buildMessage, type Audience } from "./templates.js";
 import { cancelTokenFor } from "../../domain/tokens.js";
 import { config } from "../../config.js";
 
 const MAX_ATTEMPTS = 3;
 const logs = () => getDb().collection(COLLECTIONS.notifications(RESTAURANT_ID));
 
-type Stored = Omit<NotificationLog, "id"> & { retry: { event: NotificationEvent; audience: Audience; reason?: string; byRestaurant?: boolean } };
+type Stored = Omit<NotificationLog, "id"> & { retry: { event: NotificationEvent; audience: Audience; reason?: string; byRestaurant?: boolean; custom?: { subject: string; text: string } } };
 
 /**
  * Point d'entrée unique. Décide des destinataires et des canaux, journalise, envoie sans bloquer l'appelant.
@@ -68,7 +68,10 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
 
 async function deliver(id: string, log: Stored, r: Reservation): Promise<void> {
   const restaurant = await getRestaurant();
-  const msg = buildMessage(log.event, log.audience, r, { cancelToken: cancelTokenFor(r.id), reason: log.retry.reason, byRestaurant: log.retry.byRestaurant, merchantName: restaurant.name });
+  const msg =
+    log.event === "reservation.message" && log.retry.custom
+      ? buildCustomMessage(r, log.retry.custom)
+      : buildMessage(log.event, log.audience, r, { cancelToken: cancelTokenFor(r.id), reason: log.retry.reason, byRestaurant: log.retry.byRestaurant, merchantName: restaurant.name });
   const ref = logs().doc(id);
   try {
     let providerMessageId: string;
@@ -94,7 +97,9 @@ async function deliver(id: string, log: Stored, r: Reservation): Promise<void> {
               ).toString("base64"),
             }]
           : undefined;
-      const res = await sendEmail({ to: log.to, message: msg.email, locale, attachments });
+      // Les réponses des clients arrivent chez le restaurant.
+      const replyTo = log.audience === "customer" ? restaurant.notifyEmail : undefined;
+      const res = await sendEmail({ to: log.to, message: msg.email, locale: log.event === "reservation.message" ? "fr" : locale, attachments, replyTo });
       providerMessageId = res.id;
     }
     await ref.update({ status: "sent", providerMessageId, attempts: log.attempts + 1, updatedAt: new Date().toISOString(), error: null });
@@ -103,6 +108,33 @@ async function deliver(id: string, log: Stored, r: Reservation): Promise<void> {
     console.error(JSON.stringify({ level: "error", service: "notify", id, channel: log.channel, to: log.to, message }));
     await ref.update({ status: "failed", error: message, attempts: log.attempts + 1, updatedAt: new Date().toISOString() });
   }
+}
+
+/**
+ * Message libre du marchand au client, par e-mail (Resend). Journalisé comme les autres envois
+ * (visible dans la fiche, relancé par le cron en cas d'échec). Attend le résultat pour l'afficher au marchand.
+ */
+export async function sendCustomerMessage(r: Reservation, c: { subject: string; text: string }): Promise<NotificationLog> {
+  if (!r.customer.email) throw new Error("no_email");
+  const now = new Date().toISOString();
+  const id = `${r.id}_message_${Date.now()}`;
+  const log: Stored = {
+    reservationId: r.id,
+    event: "reservation.message",
+    channel: "email",
+    audience: "customer",
+    to: r.customer.email,
+    template: c.subject,
+    status: "queued",
+    attempts: 0,
+    createdAt: now,
+    updatedAt: now,
+    retry: { event: "reservation.message", audience: "customer", custom: c },
+  };
+  await logs().doc(id).set(log);
+  await deliver(id, log, r);
+  const { retry: _r, ...rest } = (await logs().doc(id).get()).data() as Stored;
+  return { id, ...rest };
 }
 
 /** Relance des envois en échec (cron). */

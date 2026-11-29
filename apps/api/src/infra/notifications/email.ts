@@ -16,6 +16,8 @@ export async function sendEmail(params: {
   message: Message["email"];
   locale: "fr" | "en" | "ar";
   attachments?: { filename: string; content: string }[];
+  /** Adresse de réponse (e-mails clients : le restaurant). */
+  replyTo?: string;
 }): Promise<{ id: string }> {
   const html = await render(ReservationEmail({ ...params.message, locale: params.locale }));
   if (config.email.consoleMode) {
@@ -28,6 +30,7 @@ export async function sendEmail(params: {
     subject: params.message.subject,
     html,
     attachments: params.attachments,
+    ...(params.replyTo ? { replyTo: params.replyTo } : {}),
   });
   if (result.error || !result.data) throw new Error(`Resend: ${result.error?.message ?? "réponse inattendue"}`);
   return { id: result.data.id };

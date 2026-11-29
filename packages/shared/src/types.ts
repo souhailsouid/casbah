@@ -51,7 +51,9 @@ export type NotificationEvent =
   | "reservation.confirmed"
   | "reservation.declined"
   | "reservation.cancelled"
-  | "reservation.reminder";
+  | "reservation.reminder"
+  /** Message rédigé par le marchand depuis la fiche (envoi manuel). */
+  | "reservation.message";
 export type NotificationStatus = "queued" | "sent" | "delivered" | "read" | "failed" | "skipped";
 
 export interface NotificationLog {

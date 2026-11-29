@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { FORFAITS, type Reservation } from "@casbah/shared";
 import { dateLabel } from "./ReservationRow";
+import ConfirmDialog from "./ConfirmDialog";
+import { useToast } from "./AdminShell";
+import { adminApi } from "@/lib/admin-api";
+import { ApiError } from "@/lib/api";
 
 type TemplateId = "annulation" | "autre_creneau" | "rappel" | "libre";
 
@@ -44,26 +48,54 @@ function buildText(id: TemplateId, r: Reservation): string {
   }
 }
 
+const SUBJECTS: Record<TemplateId, string> = {
+  annulation: "Annulation de votre réservation",
+  autre_creneau: "Votre demande de réservation",
+  rappel: "À très bientôt à La Casbah",
+  libre: "Votre réservation",
+};
+
+function buildSubject(id: TemplateId, r: Reservation): string {
+  const l = dateLabel(r.date);
+  return `${SUBJECTS[id]} — ${l.dow} ${l.day} ${l.month} à ${r.hour}h00`;
+}
+
 /**
- * Contacter le client hors notifications automatiques : messages prêts à l'emploi, modifiables,
- * envoyés depuis le téléphone ou la messagerie du marchand (WhatsApp, e-mail, appel). Rien n'est envoyé par l'API.
+ * Contacter le client hors notifications automatiques : messages prêts à l'emploi, modifiables.
+ * E-mail : envoyé par l'API (Resend, depuis reservations@la-casbah.eu, réponse vers le restaurant), journalisé dans la fiche.
+ * WhatsApp et appel : ouverts sur l'appareil du marchand (l'API WhatsApp n'est pas encore configurée).
  */
-export default function ContactCustomer({ r }: { r: Reservation }) {
+export default function ContactCustomer({ r, onSent }: { r: Reservation; onSent?: () => void }) {
+  const toast = useToast();
   const [tpl, setTpl] = useState<TemplateId>(() => defaultTemplate(r));
   const [text, setText] = useState(() => buildText(defaultTemplate(r), r));
+  const [subjectText, setSubjectText] = useState(() => buildSubject(defaultTemplate(r), r));
+  const [asking, setAsking] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const send = async () => {
+    setSending(true);
+    try {
+      await adminApi.message(r.id, subjectText.trim(), text.trim());
+      toast(`E-mail envoyé à ${r.customer.email}.`);
+      setAsking(false);
+      onSent?.();
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Envoi impossible.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   // Statut changé (ex. annulation) : on repropose le modèle adapté.
   useEffect(() => {
     const t = defaultTemplate(r);
     setTpl(t);
     setText(buildText(t, r));
+    setSubjectText(buildSubject(t, r));
   }, [r]);
 
   const phoneDigits = r.customer.phone.replace(/[^\d]/g, "");
-  const subject = useMemo(() => {
-    const l = dateLabel(r.date);
-    return `La Casbah — votre réservation du ${l.dow} ${l.day} ${l.month} à ${r.hour}h00`;
-  }, [r]);
 
   return (
     <div className="adm-contact">
@@ -77,27 +109,53 @@ export default function ContactCustomer({ r }: { r: Reservation }) {
             onClick={() => {
               setTpl(id);
               setText(buildText(id, r));
+              setSubjectText(buildSubject(id, r));
             }}
           >
             {LABELS[id]}
           </button>
         ))}
       </div>
-      <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} aria-label="Message au client" />
-      <p className="muted small">Le message s'ouvre dans WhatsApp ou votre messagerie : vous pouvez encore le modifier avant de l'envoyer.</p>
+      {r.customer.email && (
+        <label className="subj">
+          <span>OBJET DE L'E-MAIL</span>
+          <input type="text" value={subjectText} maxLength={150} onChange={(e) => setSubjectText(e.target.value)} />
+        </label>
+      )}
+      <textarea rows={7} value={text} maxLength={3000} onChange={(e) => setText(e.target.value)} aria-label="Message au client" />
+      <p className="muted small">
+        {r.customer.email
+          ? `E-mail : envoyé directement depuis reservations@la-casbah.eu, aux couleurs de La Casbah ; si le client répond, la réponse arrive sur l'adresse du restaurant. WhatsApp : s'ouvre sur votre appareil avec le message pré-rempli.`
+          : "Ce client n'a pas laissé d'e-mail : contactez-le par WhatsApp ou par téléphone."}
+      </p>
       <div className="btns">
-        <a className="btn sm" href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+        {r.customer.email && (
+          <button type="button" className="btn sm" disabled={sending || subjectText.trim().length < 3 || text.trim().length < 5} onClick={() => setAsking(true)}>
+            <span>ENVOYER PAR E-MAIL</span>
+          </button>
+        )}
+        <a className={"btn sm" + (r.customer.email ? " ghost" : "")} href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
           <span>WHATSAPP</span>
         </a>
-        {r.customer.email && (
-          <a className="btn sm ghost" href={`mailto:${r.customer.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}>
-            <span>E-MAIL</span>
-          </a>
-        )}
         <a className="btn sm ghost" href={`tel:${r.customer.phone}`}>
           <span>APPELER</span>
         </a>
       </div>
+
+      <ConfirmDialog
+        open={asking}
+        title={
+          <>
+            Envoyer l'<em>e-mail</em>
+          </>
+        }
+        summary={`À ${r.customer.name} · ${r.customer.email ?? ""}`}
+        body={`Objet : « ${subjectText.trim()} ». Le message part immédiatement depuis reservations@la-casbah.eu et apparaîtra dans les notifications de la fiche.`}
+        confirmLabel="ENVOYER"
+        busy={sending}
+        onClose={() => setAsking(false)}
+        onConfirm={send}
+      />
     </div>
   );
 }

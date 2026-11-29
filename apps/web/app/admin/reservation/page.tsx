@@ -18,6 +18,7 @@ const EVENT_LABEL: Record<NotificationLog["event"], string> = {
   "reservation.declined": "Refus",
   "reservation.cancelled": "Annulation",
   "reservation.reminder": "Rappel J-1",
+  "reservation.message": "Message",
 };
 const NOTIF_STATUS: Record<NotificationLog["status"], string> = { queued: "en file", sent: "envoyé", delivered: "reçu", read: "lu", failed: "échec", skipped: "ignoré" };
 
@@ -142,7 +143,7 @@ function Detail() {
               </>
             )}
           </div>
-          <ContactCustomer r={r} />
+          <ContactCustomer r={r} onSent={load} />
         </div>
 
         <div className="adm-card">

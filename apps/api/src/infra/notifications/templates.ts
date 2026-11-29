@@ -61,6 +61,41 @@ export function cancelUrl(reservationId: string, token: string): string {
   return `${config.webUrl}/annulation?id=${encodeURIComponent(reservationId)}&token=${encodeURIComponent(token)}`;
 }
 
+const MESSAGE_EYEBROW: Record<Reservation["status"], string> = {
+  pending: "VOTRE DEMANDE",
+  confirmed: "VOTRE RÉSERVATION",
+  declined: "VOTRE DEMANDE",
+  cancelled: "RÉSERVATION ANNULÉE",
+  no_show: "VOTRE RÉSERVATION",
+  completed: "VOTRE VISITE",
+};
+
+/** Message rédigé par le marchand (en français) : son texte, puis le billet de la réservation concernée. */
+export function buildCustomMessage(r: Reservation, c: { subject: string; text: string }): Message {
+  const T = TEXTS.fr;
+  const parts = dateParts(r.date, "fr");
+  return {
+    whatsapp: { template: "", language: "fr", params: [] },
+    email: {
+      subject: c.subject,
+      title: "Un message de La Casbah",
+      lines: c.text.split("\n").map((l) => l.trim()).filter(Boolean),
+      ticket: {
+        eyebrow: MESSAGE_EYEBROW[r.status],
+        ...parts,
+        hour: formatHour(r.hour, "fr"),
+        rows: [
+          { label: T.labelRitual, value: FORFAITS[r.forfait].nom },
+          { label: T.labelSpace, value: ESPACE_LABEL.fr[r.espace] },
+          { label: T.labelGuests, value: String(r.persons) },
+        ],
+        reference: `${T.labelRef} ${r.id.slice(0, 8).toUpperCase()}`,
+      },
+    },
+    text: c.text.slice(0, 300),
+  };
+}
+
 /** Construit le message d'un événement pour un destinataire donné. */
 export function buildMessage(
   event: NotificationEvent,
@@ -105,6 +140,7 @@ export function buildMessage(
   }
 
   // Client
+  if (event === "reservation.message") throw new Error("Message libre : utiliser buildCustomMessage");
   const T = TEXTS[locale];
   const firstName = name.split(/\s+/)[0] ?? name;
   const parts = dateParts(r.date, locale);

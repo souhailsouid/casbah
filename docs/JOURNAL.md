@@ -42,7 +42,14 @@ Le restaurant est en construction (pas encore ouvert au public). Mohamed a achet
 - Suggestions de fautes de domaine (`gmial.com` → `gmail.com`, `gmail.con`, `hotmial.fr`, `gmail` sans extension…) dans `lib/email-check.ts`. Limite assumée : une faute avant l'@ n'est pas détectable, d'où la relecture.
 - Pas de champ « confirmez votre e-mail » (pénible sur mobile, copier-coller de la même faute).
 
-### 7. Garde-fous et contact client (ce commit)
+### 8. Message au client envoyé par l'API (ce commit)
+- Constat : le bouton E-MAIL ouvrait la messagerie par défaut de l'appareil (`mailto:`) ; sur le Mac de Souhail, l'app Mail n'avait aucun compte → rien ne partait, et le message ne venait pas de l'adresse du restaurant.
+- Nouveau : « Envoyer par e-mail » appelle `POST /admin/reservations/:id/message` (objet 3–150 caractères, texte 5–3000), qui envoie via Resend depuis `reservations@la-casbah.eu`, gabarit La Casbah + billet de la réservation, événement `reservation.message` journalisé et relançable (le texte est conservé dans le journal pour la relance).
+- Tous les e-mails clients ont désormais une adresse de réponse vers le restaurant (`notifyEmail`).
+- Fenêtre de confirmation avant l'envoi (destinataire, objet). WhatsApp reste un lien pré-rempli tant que l'API Meta n'est pas configurée.
+- Vérifié en local : envoi depuis la fiche → ligne « Message · E-mail · client · envoyé ». Aperçu : `docs/apercus/email-message-libre.html`.
+
+### 7. Garde-fous et contact client (commit `321aa79`)
 - **Confirmation avant « Confirmer » et « Non venue »** (`ConfirmDialog`) : rappel client/date, et selon le cas « le client reçoit l'e-mail à … » ou « pas d'e-mail : prévenez-le par téléphone ».
 - **Annulation par le restaurant** : e-mail dédié « Nous sommes désolés » avec motif, excuses et bouton pour reprendre un créneau ; plus d'alerte « annulation client » envoyée à tort à Mohamed. (Avant : même e-mail que si le client avait annulé, sans motif.)
 - **Contacter le client** sur la fiche : modèles prêts et modifiables (annulation, autre créneau, rappel, libre), pré-remplis avec prénom, date, heure et motif, ouverts dans WhatsApp, la messagerie ou le téléphone. Fonctionne sans l'API WhatsApp.
