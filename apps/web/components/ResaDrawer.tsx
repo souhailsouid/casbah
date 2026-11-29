@@ -10,6 +10,7 @@ import { euros } from "@/lib/format";
 import { ApiError, createReservation, fetchAvailability, isApiConfigured } from "@/lib/api";
 import Drawer, { Field, Opt, Steps } from "./Drawer";
 import { PorteCoche } from "./Icons";
+import { isEmailPlausible, suggestEmail } from "@/lib/email-check";
 
 type Espace = "femmes" | "hommes";
 
@@ -29,6 +30,13 @@ function demoAvailability(espace: Espace): AvailabilityDay[] {
     });
     return { date, closed: hours.length === 0, slots };
   });
+}
+
+/** +33612345678 → +33 6 12 34 56 78 (lecture plus facile à l'écran de relecture). */
+function fmtPhone(e164: string | null, raw: string): string {
+  if (!e164) return raw.trim();
+  const m = /^\+33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(e164);
+  return m ? `+33 ${m[1]} ${m[2]} ${m[3]} ${m[4]} ${m[5]}` : e164;
 }
 
 function parseDate(date: string): Date {
@@ -57,6 +65,8 @@ export default function ResaDrawer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  /** Vrai quand on vient de l'écran de relecture via « Modifier » : CONTINUER y ramène directement. */
+  const [backToReview, setBackToReview] = useState(false);
   const idemKey = useRef<string>("");
 
   useEffect(() => {
@@ -87,12 +97,23 @@ export default function ResaDrawer() {
   const d = day !== null ? days[day] : null;
   const dDate = useMemo(() => (d ? parseDate(d.date) : null), [d]);
   const phoneOk = normalizePhone(tel) !== null;
+  const emailOk = !email.trim() || isEmailPlausible(email);
+  const emailSuggestion = email.trim() ? suggestEmail(email) : null;
+  const contactOk = nom.trim().length > 1 && phoneOk && emailOk;
+  const allValid = !!forfait && !!espace && day !== null && slot !== null && contactOk;
 
   const ok =
     step === 0 ? !!forfait
     : step === 1 ? !!espace
     : step === 2 ? day !== null && slot !== null
-    : nom.trim().length > 1 && phoneOk;
+    : step === 3 ? contactOk
+    : allValid;
+
+  const goEdit = (n: number) => {
+    setError(null);
+    setBackToReview(true);
+    setStep(n);
+  };
 
   const reset = () => {
     setStep(0);
@@ -107,6 +128,7 @@ export default function ResaDrawer() {
     setOptIn(true);
     setError(null);
     setDone(false);
+    setBackToReview(false);
     idemKey.current = "";
   };
   const close = () => {
@@ -115,8 +137,10 @@ export default function ResaDrawer() {
   };
 
   const submit = async () => {
-    if (step < 3) {
-      setStep(step + 1);
+    if (step < 4) {
+      const next = backToReview && allValid ? 4 : step + 1;
+      if (next === 4) setBackToReview(false);
+      setStep(next);
       return;
     }
     setBusy(true);
@@ -172,7 +196,7 @@ export default function ResaDrawer() {
       onClose={close}
       label={t("RÉSERVER")}
       titre={t("RÉSERVER")}
-      head={<Steps n={4} current={step} />}
+      head={<Steps n={5} current={step} />}
       foot={
         !done && (
           <div className="r-foot">
@@ -180,7 +204,7 @@ export default function ResaDrawer() {
               <span>{t("RETOUR")}</span>
             </button>
             <button className={"btn" + (ok ? "" : " off") + (busy ? " busy" : "")} id="r-next" type="button" onClick={submit}>
-              <span>{busy ? b.envoiEnCours : step === 3 ? b.envoyer : b.continuer}</span>
+              <span>{busy ? b.envoiEnCours : step === 4 ? b.envoyer : step === 3 ? b.verifier : b.continuer}</span>
             </button>
           </div>
         )
@@ -315,31 +339,86 @@ export default function ResaDrawer() {
                 <span>{b.optIn}</span>
               </label>
               <Field id="r-email" label={b.emailLabel} placeholder="prenom@email.fr" type="email" value={email} onChange={setEmail} autoComplete="email" />
-              <div className="r-recap">
-                <div className="row">
-                  <span>{b.recap.rituel}</span>
-                  <b>{f.nom}</b>
-                </div>
-                <div className="row">
-                  <span>{b.recap.espace}</span>
-                  <b>{espace === "femmes" ? b.recap.femmes : b.recap.hommes}</b>
-                </div>
-                <div className="row">
-                  <span>{b.recap.date}</span>
-                  <b>
-                    {b.jours[dDate.getDay()]} {dDate.getDate()} {b.mois[dDate.getMonth()]} · {slot}h00
-                  </b>
-                </div>
-                <div className="row">
-                  <span>{b.recap.personnes}</span>
-                  <b>{pers}</b>
-                </div>
-                <div className="tot">
-                  <span>{b.recap.total}</span>
-                  <b>{euros(total)}</b>
-                </div>
+              {emailSuggestion ? (
+                <button type="button" className="r-suggest" onClick={() => setEmail(emailSuggestion)}>
+                  {b.emailSuggest} <b>{emailSuggestion}</b>&nbsp;?
+                </button>
+              ) : (
+                email.trim().length > 3 && !emailOk && <div className="r-error">{b.emailInvalid}</div>
+              )}
+              {error && <div className="r-error">{error}</div>}
+            </div>
+          )}
+          {step === 4 && f && d && dDate && (
+            <div className="rstep on">
+              <div className="r-q">
+                {b.review.q1}
+                <em>{b.review.q2}</em>&nbsp;?
               </div>
-              <div className="r-hint">{b.depositNote(depot)}</div>
+              <div className="r-hint">{b.review.intro}</div>
+
+              <div className="r-review">
+                <div className="r-rv-h">
+                  <span>{b.review.resa}</span>
+                  <button type="button" onClick={() => goEdit(0)}>{b.review.modifier}</button>
+                </div>
+                <div className="r-recap">
+                  <div className="row">
+                    <span>{b.recap.rituel}</span>
+                    <b>{f.nom}</b>
+                  </div>
+                  <div className="row">
+                    <span>{b.recap.espace}</span>
+                    <b>
+                      {espace === "femmes" ? b.recap.femmes : b.recap.hommes} · {pers} {b.recap.personnes.toLowerCase()}
+                    </b>
+                  </div>
+                  <div className="row">
+                    <span>{b.recap.date}</span>
+                    <b>
+                      {b.jours[dDate.getDay()]} {dDate.getDate()} {b.mois[dDate.getMonth()]} · {slot}h00{" "}
+                      <button type="button" className="r-edit" onClick={() => goEdit(2)}>
+                        {b.review.modifier}
+                      </button>
+                    </b>
+                  </div>
+                  <div className="tot">
+                    <span>{b.recap.total}</span>
+                    <b>{euros(total)}</b>
+                  </div>
+                </div>
+                <div className="r-hint">{b.depositNote(depot)}</div>
+              </div>
+
+              <div className="r-review contact">
+                <div className="r-rv-h">
+                  <span>{b.review.contact}</span>
+                  <button type="button" onClick={() => goEdit(3)}>{b.review.modifier}</button>
+                </div>
+                <div className="r-recap">
+                  <div className="row">
+                    <span>{b.review.nom}</span>
+                    <b>{nom.trim()}</b>
+                  </div>
+                  <div className="row">
+                    <span>{b.review.tel}</span>
+                    <b dir="ltr">{fmtPhone(normalizePhone(tel), tel)}</b>
+                  </div>
+                </div>
+                {email.trim() ? (
+                  <div className="r-mail">
+                    <small>{b.review.email}</small>
+                    <b dir="ltr">{email.trim()}</b>
+                    <span>{b.review.sendTo}</span>
+                  </div>
+                ) : (
+                  <div className="r-mail none">
+                    <span>{b.review.noEmail}</span>
+                  </div>
+                )}
+                {optIn && <div className="r-hint">✓ {b.review.whatsapp}</div>}
+              </div>
+
               {error && <div className="r-error">{error}</div>}
               {!live && <div className="r-hint">{t("Démo — aucune réservation réelle n'est envoyée.")}</div>}
             </div>

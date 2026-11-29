@@ -678,3 +678,23 @@ html[dir="rtl"] .foot-mark { font-family: "Amiri", serif; }
 .simple .card h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: 34px; line-height: 1.15; color: var(--sable); }
 .simple .card h1 em { font-style: italic; color: var(--or); }
 .simple .brand-line { font-family: "Marcellus", serif; font-size: 11px; letter-spacing: .34em; color: var(--or); }
+
+/* ---------- relecture avant envoi (réservation) ---------- */
+.r-suggest { align-self: flex-start; background: rgba(201,164,92,.1); border: 1px solid rgba(201,164,92,.45); color: var(--creme); font-family: "Figtree", sans-serif; font-size: 13px; padding: 9px 12px; cursor: pointer; text-align: start; }
+.r-suggest b { color: var(--or-2); font-weight: 600; }
+.r-suggest:hover { border-color: var(--or); }
+.r-review { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(201,164,92,.28); background: linear-gradient(170deg, rgba(43,30,15,.55), rgba(19,13,7,0)); padding: 16px 18px 18px; }
+.r-review.contact { border-color: var(--or); }
+.r-rv-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.r-rv-h span { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .28em; color: var(--or); }
+.r-rv-h button, .r-edit { background: none; border: 0; padding: 0; color: var(--or-2); font-family: "Figtree", sans-serif; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.r-edit { margin-inline-start: 8px; font-weight: 400; }
+.r-review .r-recap .row { padding: 9px 2px; font-size: 14px; }
+.r-review .r-recap .tot { padding-top: 12px; }
+.r-review .r-recap .tot b { font-size: 34px; }
+.r-mail { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 14px 14px 12px; border: 1px dashed rgba(201,164,92,.45); background: rgba(19,13,7,.4); }
+.r-mail small { font-family: "Marcellus", serif; font-size: 10px; letter-spacing: .26em; color: var(--or); }
+.r-mail b { font-size: 18px; font-weight: 500; color: var(--sable); overflow-wrap: anywhere; }
+.r-mail span { font-size: 12.5px; color: var(--creme-2); }
+.r-mail.none { border-color: rgba(176,86,63,.6); }
+.r-mail.none span { color: #e2a08f; font-size: 13px; }

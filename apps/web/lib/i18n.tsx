@@ -49,6 +49,14 @@ export type Bundle = {
   errDuplicate: string;
   errPhone: string;
   slotFull: string;
+  /** Écran de relecture avant envoi */
+  verifier: string;
+  review: {
+    q1: string; q2: string; intro: string; resa: string; contact: string; modifier: string;
+    nom: string; tel: string; email: string; sendTo: string; noEmail: string; whatsapp: string;
+  };
+  emailInvalid: string;
+  emailSuggest: string;
 };
 
 const B: Record<Lang, Bundle> = {
@@ -87,12 +95,29 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "E-MAIL (FACULTATIF)",
     depositNote: (dep) => `Acompte de ${dep} € réglé sur place, déduit de votre note.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} à ${h}h. Nous confirmons votre créneau sous 2 heures${wa ? " par WhatsApp" : em ? " par e-mail" : " par téléphone"}.`,
+      `${nom} · ${j} ${dt} ${m} à ${h}h. Nous confirmons votre créneau sous 2 heures${em ? " par e-mail" : wa ? " par WhatsApp" : " par téléphone"}.`,
     errGeneric: "Envoi impossible pour le moment. Réessayez ou appelez-nous.",
     errFull: "Ce créneau vient de se remplir. Choisissez-en un autre.",
     errDuplicate: "Une demande existe déjà pour ce numéro sur ce créneau.",
     errPhone: "Numéro de téléphone illisible (ex. 06 12 34 56 78).",
     slotFull: "COMPLET",
+    verifier: "VÉRIFIER",
+    review: {
+      q1: "Tout est ",
+      q2: "juste",
+      intro: "Relisez vos informations avant d'envoyer la demande.",
+      resa: "VOTRE RÉSERVATION",
+      contact: "VOS COORDONNÉES",
+      modifier: "Modifier",
+      nom: "Nom",
+      tel: "Téléphone",
+      email: "E-mail",
+      sendTo: "La confirmation sera envoyée à cette adresse.",
+      noEmail: "Sans e-mail, vous ne recevrez pas de confirmation écrite. Ajoutez-en un si possible.",
+      whatsapp: "Confirmation aussi demandée sur WhatsApp",
+    },
+    emailInvalid: "Adresse e-mail incomplète (ex. prenom@gmail.com).",
+    emailSuggest: "Vouliez-vous dire",
   },
   en: {
     jours: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -129,12 +154,29 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "E-MAIL (OPTIONAL)",
     depositNote: (dep) => `€${dep} deposit paid on site, deducted from your bill.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} at ${h}:00. We will confirm your slot within 2 hours${wa ? " on WhatsApp" : em ? " by e-mail" : " by phone"}.`,
+      `${nom} · ${j} ${dt} ${m} at ${h}:00. We will confirm your slot within 2 hours${em ? " by e-mail" : wa ? " on WhatsApp" : " by phone"}.`,
     errGeneric: "We could not send your request. Try again or call us.",
     errFull: "This slot just filled up. Please pick another one.",
     errDuplicate: "A request already exists for this number on this slot.",
     errPhone: "Phone number not recognised (e.g. +33 6 12 34 56 78).",
     slotFull: "FULL",
+    verifier: "REVIEW",
+    review: {
+      q1: "Is everything ",
+      q2: "right",
+      intro: "Please check your details before sending the request.",
+      resa: "YOUR BOOKING",
+      contact: "YOUR DETAILS",
+      modifier: "Edit",
+      nom: "Name",
+      tel: "Phone",
+      email: "E-mail",
+      sendTo: "The confirmation will be sent to this address.",
+      noEmail: "Without an e-mail you will not receive a written confirmation. Please add one if you can.",
+      whatsapp: "Confirmation also requested on WhatsApp",
+    },
+    emailInvalid: "Incomplete e-mail address (e.g. name@gmail.com).",
+    emailSuggest: "Did you mean",
   },
   ar: {
     jours: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
@@ -171,12 +213,29 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "البريد الإلكتروني (اختياري)",
     depositNote: (dep) => `عربون ${dep} € يُدفع في المكان ويُخصم من فاتورتك.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} الساعة ${h}:00. سنؤكد موعدك خلال ساعتين${wa ? " عبر واتساب" : em ? " بالبريد الإلكتروني" : " هاتفيًا"}.`,
+      `${nom} · ${j} ${dt} ${m} الساعة ${h}:00. سنؤكد موعدك خلال ساعتين${em ? " بالبريد الإلكتروني" : wa ? " عبر واتساب" : " هاتفيًا"}.`,
     errGeneric: "تعذّر الإرسال حاليًا. حاول مجددًا أو اتصل بنا.",
     errFull: "امتلأ هذا الموعد للتو. اختر موعدًا آخر.",
     errDuplicate: "يوجد طلب سابق بهذا الرقم على هذا الموعد.",
     errPhone: "رقم الهاتف غير مقروء (مثال: +33 6 12 34 56 78).",
     slotFull: "ممتلئ",
+    verifier: "مراجعة",
+    review: {
+      q1: "هل كل شيء ",
+      q2: "صحيح",
+      intro: "راجع معلوماتك قبل إرسال الطلب.",
+      resa: "حجزك",
+      contact: "بياناتك",
+      modifier: "تعديل",
+      nom: "الاسم",
+      tel: "الهاتف",
+      email: "البريد الإلكتروني",
+      sendTo: "سيتم إرسال التأكيد إلى هذا العنوان.",
+      noEmail: "بدون بريد إلكتروني لن تتلقى تأكيدًا مكتوبًا. أضفه إن أمكن.",
+      whatsapp: "طلب التأكيد أيضًا عبر واتساب",
+    },
+    emailInvalid: "عنوان البريد الإلكتروني غير مكتمل (مثال: name@gmail.com).",
+    emailSuggest: "هل تقصد",
   },
 };
 
