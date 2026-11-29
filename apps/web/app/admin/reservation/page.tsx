@@ -7,6 +7,7 @@ import { FORFAITS, STATUS_LABELS_FR, type NotificationLog, type Reservation } fr
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { StatusBadge, dateLabel } from "@/components/admin/ReservationRow";
+import ReasonDialog, { CANCEL_PRESETS, DECLINE_PRESETS } from "@/components/admin/ReasonDialog";
 import { useToast } from "@/components/admin/AdminShell";
 
 const EVENT_LABEL: Record<NotificationLog["event"], string> = {
@@ -50,10 +51,7 @@ function Detail() {
       setBusy(false);
     }
   };
-  const ask = (label: string) => {
-    const v = window.prompt(label, "");
-    return v === null ? null : v.trim() || undefined;
-  };
+  const [dialog, setDialog] = useState<"decline" | "cancel" | null>(null);
 
   if (error) return <div className="r-error">{error}</div>;
   if (!data) return <p className="muted">Chargement…</p>;
@@ -119,10 +117,7 @@ function Detail() {
                   className="btn sm danger"
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    const reason = ask("Motif du refus (facultatif, transmis au client) :");
-                    if (reason !== null) act(() => adminApi.decline(r.id, reason), "Refusée, client prévenu.");
-                  }}
+                  onClick={() => setDialog("decline")}
                 >
                   <span>REFUSER</span>
                 </button>
@@ -134,10 +129,7 @@ function Detail() {
                   className="btn sm danger"
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    const reason = ask("Motif de l'annulation (facultatif) :");
-                    if (reason !== null && window.confirm("Annuler cette réservation et prévenir le client ?")) act(() => adminApi.cancel(r.id, reason), "Annulée, client prévenu.");
-                  }}
+                  onClick={() => setDialog("cancel")}
                 >
                   <span>ANNULER</span>
                 </button>
@@ -183,6 +175,35 @@ function Detail() {
           </div>
         </div>
       </div>
+
+      <ReasonDialog
+        open={dialog !== null}
+        title={
+          dialog === "cancel" ? (
+            <>
+              Annuler la <em>réservation</em>
+            </>
+          ) : (
+            <>
+              Refuser la <em>demande</em>
+            </>
+          )
+        }
+        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${r.hour}h00 · ${r.persons} pers.`}
+        presets={dialog === "cancel" ? CANCEL_PRESETS : DECLINE_PRESETS}
+        note={dialog === "cancel" ? "Le client est prévenu et la place est libérée." : "Le motif est enregistré et transmis au client."}
+        confirmLabel={dialog === "cancel" ? "ANNULER LA RÉSERVATION" : "REFUSER LA DEMANDE"}
+        busy={busy}
+        onClose={() => setDialog(null)}
+        onConfirm={async (reason) => {
+          const kind = dialog;
+          await act(
+            () => (kind === "cancel" ? adminApi.cancel(r.id, reason) : adminApi.decline(r.id, reason)),
+            kind === "cancel" ? "Annulée, client prévenu." : "Refusée, client prévenu.",
+          );
+          setDialog(null);
+        }}
+      />
     </>
   );
 }

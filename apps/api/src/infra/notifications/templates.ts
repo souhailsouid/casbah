@@ -1,5 +1,6 @@
 import { FORFAITS, type Locale, type NotificationEvent, type Reservation } from "@casbah/shared";
 import { config } from "../../config.js";
+import type { EmailTicket } from "../../emails/reservation-email.js";
 
 export type Audience = "customer" | "merchant";
 
@@ -7,7 +8,15 @@ export interface Message {
   /** Nom du template WhatsApp approuvé chez Meta + code langue + paramètres positionnels du corps. */
   whatsapp: { template: string; language: string; params: string[] };
   /** Sujet et contenu structuré pour l'e-mail (rendu par React Email). */
-  email: { subject: string; title: string; lines: string[]; cta?: { label: string; url: string } };
+  email: {
+    subject: string;
+    title: string;
+    lines: string[];
+    cta?: { label: string; url: string };
+    secondary?: { label: string; url: string; hint?: string };
+    ticket?: EmailTicket;
+    notes?: { title: string; items: string[] };
+  };
   /** Version texte (mode console, journal). */
   text: string;
 }
@@ -29,6 +38,15 @@ export function formatDate(date: string, locale: Locale, timezone = "Europe/Pari
     month: "long",
     timeZone: timezone,
   }).format(dt);
+}
+
+/** Jour de semaine, numéro et mois séparés (billet de l'e-mail). */
+export function dateParts(date: string, locale: Locale, timezone = "Europe/Paris"): { dow: string; day: string; month: string } {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const dt = new Date(Date.UTC(y, m - 1, d, 12));
+  const loc = locale === "ar" ? "ar-EG" : locale === "en" ? "en-GB" : "fr-FR";
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { ...o, timeZone: timezone }).format(dt);
+  return { dow: f({ weekday: "long" }), day: f({ day: "numeric" }), month: f({ month: "long" }) };
 }
 
 export function formatHour(hour: number, locale: Locale): string {
@@ -88,11 +106,24 @@ export function buildMessage(
 
   // Client
   const T = TEXTS[locale];
+  const firstName = name.split(/\s+/)[0] ?? name;
+  const parts = dateParts(r.date, locale);
+  const ticket = (eyebrow: string): EmailTicket => ({
+    eyebrow,
+    ...parts,
+    hour,
+    rows: [
+      { label: T.labelRitual, value: forfait },
+      { label: T.labelSpace, value: espace },
+      { label: T.labelGuests, value: persons },
+    ],
+    reference: `${T.labelRef} ${r.id.slice(0, 8).toUpperCase()}`,
+  });
   switch (event) {
     case "reservation.received":
       return {
         whatsapp: { template: "casbah_reservation_received", language: lang, params: [name, `${date} ${hour}`, persons, forfait] },
-        email: { subject: T.receivedSubject, title: T.receivedTitle, lines: [T.hello(name), T.summary(date, hour, persons, forfait, espace), T.receivedBody] },
+        email: { subject: T.receivedSubject, title: T.receivedTitle, lines: [T.hello(name), T.receivedBody], ticket: ticket(T.receivedEyebrow) },
         text: `${T.receivedTitle} — ${T.summary(date, hour, persons, forfait, espace)}`,
       };
     case "reservation.confirmed":
@@ -100,9 +131,12 @@ export function buildMessage(
         whatsapp: { template: "casbah_reservation_confirmed", language: lang, params: [name, `${date} ${hour}`, persons, forfait, espace, cancel ?? T.cancelByPhone] },
         email: {
           subject: T.confirmedSubject(date, hour),
-          title: T.confirmedTitle,
-          lines: [T.hello(name), T.summary(date, hour, persons, forfait, espace), T.confirmedBody(r.depositDue), cancel ? "" : T.cancelByPhone].filter(Boolean),
-          cta: cancel ? { label: T.cancelCta, url: cancel } : undefined,
+          title: T.confirmedHeadline(firstName),
+          lines: [T.confirmedLead],
+          ticket: ticket(T.confirmedEyebrow),
+          notes: { title: T.prepareTitle, items: T.prepareItems(r.depositDue) },
+          secondary: cancel ? { hint: T.cancelHint, label: T.cancelCta, url: cancel } : undefined,
+          ...(cancel ? {} : { lines: [T.confirmedLead, T.cancelByPhone] }),
         },
         text: `${T.confirmedTitle} — ${T.summary(date, hour, persons, forfait, espace)}${cancel ? ` — ${cancel}` : ""}`,
       };
@@ -126,7 +160,13 @@ export function buildMessage(
     case "reservation.reminder":
       return {
         whatsapp: { template: "casbah_reservation_reminder", language: lang, params: [name, hour, forfait, espace] },
-        email: { subject: T.reminderSubject(hour), title: T.reminderTitle, lines: [T.hello(name), T.summary(date, hour, persons, forfait, espace), T.reminderBody] },
+        email: {
+          subject: T.reminderSubject(hour),
+          title: T.reminderTitle,
+          lines: [T.hello(name), T.reminderBody],
+          ticket: ticket(T.reminderEyebrow),
+          secondary: cancel ? { hint: T.cancelHint, label: T.cancelCta, url: cancel } : undefined,
+        },
         text: `${T.reminderTitle} — ${date} ${hour}`,
       };
   }
@@ -140,8 +180,24 @@ const TEXTS: Record<Locale, {
   declinedSubject: string; declinedTitle: string; declinedBody: (d: string, h: string) => string; declinedDefaultReason: string; reasonLabel: string; rebookCta: string;
   cancelledSubject: string; cancelledTitle: string; cancelledBody: (d: string, h: string) => string;
   reminderSubject: (h: string) => string; reminderTitle: string; reminderBody: string;
+  receivedEyebrow: string; confirmedEyebrow: string; reminderEyebrow: string;
+  confirmedHeadline: (firstName: string) => string; confirmedLead: string;
+  labelRitual: string; labelSpace: string; labelGuests: string; labelRef: string;
+  prepareTitle: string; prepareItems: (deposit: number) => string[]; cancelHint: string;
 }> = {
   fr: {
+    receivedEyebrow: "DEMANDE REÇUE",
+    confirmedEyebrow: "RÉSERVATION CONFIRMÉE",
+    reminderEyebrow: "C'EST DEMAIN",
+    confirmedHeadline: (n) => `À très bientôt, ${n}.`,
+    confirmedLead: "Votre moment au hammam est réservé. Nous avons hâte de vous accueillir. L'invitation est jointe à cet e-mail pour l'ajouter à votre agenda.",
+    labelRitual: "RITUEL",
+    labelSpace: "ESPACE",
+    labelGuests: "PERSONNES",
+    labelRef: "RÉFÉRENCE",
+    prepareTitle: "À PRÉVOIR",
+    prepareItems: (dep) => ["Arrivez 10 minutes avant l'heure du rendez-vous.", "Maillot de bain et serviette sont les bienvenus, le reste est fourni.", ...(dep > 0 ? [`Un acompte de ${dep} € vous sera demandé sur place, déduit de votre note.`] : [])],
+    cancelHint: "Un empêchement ? Prévenez-nous au moins 24 h avant :",
     hello: (n) => `Bonjour ${n},`,
     summary: (d, h, p, f, e) => `${d} à ${h} · ${p} personne(s) · ${f} · ${e}`,
     receivedSubject: "Votre demande de réservation à La Casbah",
@@ -166,6 +222,18 @@ const TEXTS: Record<Locale, {
     reminderBody: "Arrivez 10 minutes en avance. Maillot de bain et serviette sont les bienvenus, le reste est fourni.",
   },
   en: {
+    receivedEyebrow: "REQUEST RECEIVED",
+    confirmedEyebrow: "BOOKING CONFIRMED",
+    reminderEyebrow: "IT'S TOMORROW",
+    confirmedHeadline: (n) => `See you soon, ${n}.`,
+    confirmedLead: "Your hammam moment is booked and we look forward to welcoming you. The invitation is attached so you can add it to your calendar.",
+    labelRitual: "RITUAL",
+    labelSpace: "AREA",
+    labelGuests: "GUESTS",
+    labelRef: "REFERENCE",
+    prepareTitle: "GOOD TO KNOW",
+    prepareItems: (dep) => ["Please arrive 10 minutes before your slot.", "Swimsuit and towel welcome, everything else is provided.", ...(dep > 0 ? [`A €${dep} deposit will be requested on site and deducted from your bill.`] : [])],
+    cancelHint: "Can't make it? Let us know at least 24h ahead:",
     hello: (n) => `Hello ${n},`,
     summary: (d, h, p, f, e) => `${d} at ${h} · ${p} guest(s) · ${f} · ${e}`,
     receivedSubject: "Your booking request at La Casbah",
@@ -190,6 +258,18 @@ const TEXTS: Record<Locale, {
     reminderBody: "Please arrive 10 minutes early. Swimsuit and towel welcome, everything else is provided.",
   },
   ar: {
+    receivedEyebrow: "تم استلام الطلب",
+    confirmedEyebrow: "تم تأكيد الحجز",
+    reminderEyebrow: "موعدك غدًا",
+    confirmedHeadline: (n) => `إلى اللقاء قريبًا، ${n}.`,
+    confirmedLead: "تم حجز لحظتك في الحمام ونتطلع لاستقبالك. الدعوة مرفقة بهذه الرسالة لإضافتها إلى تقويمك.",
+    labelRitual: "الطقس",
+    labelSpace: "القسم",
+    labelGuests: "الأشخاص",
+    labelRef: "المرجع",
+    prepareTitle: "للتحضير",
+    prepareItems: (dep) => ["يرجى الحضور قبل 10 دقائق من موعدك.", "لباس السباحة والمنشفة مرحب بهما، والباقي متوفر.", ...(dep > 0 ? [`سيُطلب عربون ${dep} € في المكان ويُخصم من فاتورتك.`] : [])],
+    cancelHint: "هل لديك مانع؟ أخبرنا قبل 24 ساعة على الأقل:",
     hello: (n) => `مرحبًا ${n}،`,
     summary: (d, h, p, f, e) => `${d} الساعة ${h} · ${p} شخص · ${f} · ${e}`,
     receivedSubject: "طلب الحجز في لا كسبة",
