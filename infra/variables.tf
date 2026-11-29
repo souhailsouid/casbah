@@ -12,13 +12,13 @@ variable "region" {
 variable "web_url" {
   description = "Origine(s) du site, séparées par des virgules (CORS + liens dans les messages)"
   type        = string
-  default     = "https://souhailsouid.github.io"
+  default     = "https://la-casbah.eu,https://www.la-casbah.eu"
 }
 
 variable "web_base_path" {
-  description = "Sous-chemin du site (GitHub Pages : /casbah ; vide avec un domaine dédié)"
+  description = "Sous-chemin du site (vide : site servi à la racine de la-casbah.eu)"
   type        = string
-  default     = "/casbah"
+  default     = ""
 }
 
 variable "email_from" {

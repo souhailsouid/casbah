@@ -1,0 +1,7 @@
+# Heure de Paris (TZ du conteneur). Mêmes cadences que l'ancien infra/scheduler.tf.
+# Rappels la veille (J-1)
+0 10 * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/reminders
+# Clôture des réservations passées
+30 3 * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/complete-past
+# Relance des notifications en échec
+*/15 * * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/retry-notifications

@@ -1,0 +1,57 @@
+# Stack de l'API La Casbah sur le VPS (même serveur qu'adel.markets, stack séparée).
+# Code : clone git dans /root/casbah. Secrets : /root/casbah.env (hors dépôt, envoyé par scripts/deploy-vps.sh).
+# Exposition : le Caddy d'adel (réseau Docker partagé) sert https://api.la-casbah.eu → casbah-api:3000.
+name: casbah
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    container_name: casbah-api
+    restart: unless-stopped
+    logging: *default-logging
+    env_file: /root/casbah.env
+    environment:
+      APP_VERSION: ${APP_VERSION:-dev}
+    mem_limit: 300m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - adel
+
+  # Tâches planifiées (remplace Cloud Scheduler) : appels POST /cron/* avec le secret partagé.
+  cron:
+    image: alpine:3.20
+    container_name: casbah-cron
+    restart: unless-stopped
+    logging: *default-logging
+    env_file: /root/casbah.env
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - ./crontab:/etc/casbah/crontab:ro
+    # busybox crond ne transmet pas l'environnement aux tâches : on injecte le secret au démarrage.
+    command: >
+      sh -c 'apk add --no-cache curl tzdata >/dev/null
+      && sed "s|__CRON_SECRET__|$$CRON_SECRET|g" /etc/casbah/crontab > /etc/crontabs/root
+      && exec crond -f -l 8'
+    depends_on:
+      - api
+    mem_limit: 50m
+    networks:
+      - adel
+
+networks:
+  adel:
+    external: true
+    name: ${ADEL_NETWORK:-adel-ai_adel}

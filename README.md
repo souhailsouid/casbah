@@ -48,7 +48,29 @@ Le menu illustré est `apps/web/public/menu.jpg`. Les traductions EN/AR sont dan
 
 Détails, modèle de données et sécurité : [docs/PLAN-BACKEND-RESERVATIONS.md](docs/PLAN-BACKEND-RESERVATIONS.md).
 
-## Mise en production (une fois)
+## Production actuelle (depuis le 29 nov. 2026) : VPS + Firebase gratuit
+
+Choix fait pour démarrer à 0 € de plus (peu de trafic au début) ; Terraform / Cloud Run (section suivante) restent disponibles si le trafic grossit.
+
+| Partie | Où |
+|---|---|
+| Site | GitHub Pages, https://la-casbah.eu (domaine OVH du client, zone DNS : `@` → IP GitHub Pages, `www` → CNAME `souhailsouid.github.io`) |
+| API | VPS d'adel.markets, stack Docker séparée `casbah` (`deploy/vps/docker-compose.yml`, code cloné dans `/root/casbah`), servie en HTTPS par le Caddy d'adel sur https://api.la-casbah.eu (bloc dans le `Caddyfile` du dépôt adel-ai, DNS `api` → 185.214.135.114) |
+| Base + connexion marchand | Firebase `casbah-prod`, offre Spark (gratuite, sans carte) : Firestore `europe-west1` + Auth e-mail/mot de passe |
+| Crons | conteneur `casbah-cron` (busybox crond → `POST /cron/*` avec `x-cron-secret`), cadences dans `deploy/vps/crontab` |
+| Secrets | `~/.casbah/api.env` sur le Mac (jamais dans le dépôt, qui est public) → `/root/casbah.env` sur le VPS ; compte de service `casbah-api@casbah-prod` (rôles `datastore.user`, `firebaseauth.admin`) |
+
+Déployer ou mettre à jour l'API (depuis le Mac, mot de passe SSH demandé une fois) :
+
+```bash
+scripts/deploy-vps.sh check    # place disque, mémoire, réseau Docker d'adel (ne modifie rien)
+scripts/deploy-vps.sh deploy   # envoie les secrets, git reset sur origin/main, docker compose up --build, recharge Caddy
+scripts/deploy-vps.sh logs
+```
+
+E-mails et WhatsApp : tant que `RESEND_API_KEY` / `WHATSAPP_TOKEN` sont vides dans `api.env`, l'API est en mode console (rien n'est envoyé, tout est journalisé).
+
+## Mise en production sur GCP (Cloud Run, alternative)
 
 1. **GCP** : créer le projet, activer Firebase Auth (e-mail/mot de passe) dans la console Firebase.
 2. **Terraform** : `cd infra && cp terraform.tfvars.example terraform.tfvars`, créer le bucket d'état, `terraform init && terraform apply`. Les sorties donnent l'URL de l'API, les variables GitHub et les URL de webhooks.
