@@ -5,6 +5,7 @@ import { buildIcs, sendEmail } from "./email.js";
 import { sendWhatsappTemplate } from "./whatsapp.js";
 import { buildMessage, type Audience } from "./templates.js";
 import { cancelTokenFor } from "../../domain/tokens.js";
+import { config } from "../../config.js";
 
 const MAX_ATTEMPTS = 3;
 const logs = () => getDb().collection(COLLECTIONS.notifications(RESTAURANT_ID));
@@ -19,15 +20,16 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
   const restaurant = await getRestaurant();
   const plan: { audience: Audience; channel: NotificationChannel; to: string }[] = [];
 
-  // Client : WhatsApp si opt-in, sinon e-mail s'il en a donné un. Jamais les deux (la confirmation vaut aussi par e-mail si demandée).
-  if (r.customer.whatsappOptIn) plan.push({ audience: "customer", channel: "whatsapp", to: r.customer.phone });
-  if (r.customer.email && (!r.customer.whatsappOptIn || event === "reservation.confirmed")) {
-    plan.push({ audience: "customer", channel: "email", to: r.customer.email });
-  }
+  // WhatsApp seulement quand l'API Meta est réellement configurée (sinon le message ne partirait nulle part).
+  const whatsappReady = !config.whatsapp.consoleMode;
+
+  // Client : l'e-mail part toujours s'il en a donné un (c'est son reçu) ; WhatsApp en plus s'il l'a accepté.
+  if (r.customer.whatsappOptIn && whatsappReady) plan.push({ audience: "customer", channel: "whatsapp", to: r.customer.phone });
+  if (r.customer.email) plan.push({ audience: "customer", channel: "email", to: r.customer.email });
   // Marchand : e-mail toujours (trace), WhatsApp si un numéro est configuré.
   if (event === "reservation.received" || event === "reservation.cancelled") {
     plan.push({ audience: "merchant", channel: "email", to: restaurant.notifyEmail });
-    if (restaurant.notifyWhatsapp) plan.push({ audience: "merchant", channel: "whatsapp", to: restaurant.notifyWhatsapp });
+    if (restaurant.notifyWhatsapp && whatsappReady) plan.push({ audience: "merchant", channel: "whatsapp", to: restaurant.notifyWhatsapp });
   }
 
   const now = new Date().toISOString();

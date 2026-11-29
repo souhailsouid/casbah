@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Reservation, ReservationStatus } from "@casbah/shared";
-import { STATUS_LABELS_FR } from "@casbah/shared";
 import { adminApi } from "@/lib/admin-api";
 import ReservationRow from "@/components/admin/ReservationRow";
 
@@ -10,46 +9,71 @@ function iso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** Historique et recherche par période / statut (lecture API, pas de temps réel). */
+const TABS: { key: ReservationStatus | "all"; label: string }[] = [
+  { key: "all", label: "Toutes" },
+  { key: "pending", label: "En attente" },
+  { key: "confirmed", label: "Confirmées" },
+  { key: "declined", label: "Refusées" },
+  { key: "cancelled", label: "Annulées" },
+  { key: "no_show", label: "Non venues" },
+  { key: "completed", label: "Terminées" },
+];
+
+/** Historique : toutes les réservations d'une période (date de visite), par statut, avec motif et auteur des décisions. */
 export default function ListePage() {
-  const [status, setStatus] = useState<ReservationStatus | "">("");
-  const [from, setFrom] = useState(() => iso(new Date(Date.now() - 14 * 86400000)));
-  const [to, setTo] = useState(() => iso(new Date(Date.now() + 30 * 86400000)));
+  const [tab, setTab] = useState<ReservationStatus | "all">("all");
+  const [from, setFrom] = useState(() => iso(new Date(Date.now() - 30 * 86400000)));
+  const [to, setTo] = useState(() => iso(new Date(Date.now() + 60 * 86400000)));
   const [items, setItems] = useState<Reservation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const q = new URLSearchParams({ from, to, limit: "200" });
-    if (status) q.set("status", status);
     setItems(null);
     adminApi
-      .list(q.toString())
+      .list(new URLSearchParams({ from, to, limit: "200" }).toString())
       .then((r) => setItems(r.items))
       .catch((e: Error) => setError(e.message));
-  }, [status, from, to]);
+  }, [from, to]);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: items?.length ?? 0 };
+    for (const r of items ?? []) c[r.status] = (c[r.status] ?? 0) + 1;
+    return c;
+  }, [items]);
+
+  // Activité la plus récente en premier (dernière décision ou création).
+  const shown = useMemo(
+    () => (items ?? []).filter((r) => tab === "all" || r.status === tab).sort((a, b) => (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt)),
+    [items, tab],
+  );
 
   return (
     <>
       <h1>
         L'<em>historique</em>.
       </h1>
+      <div className="adm-tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={"adm-tab " + t.key + (tab === t.key ? " on" : "")} onClick={() => setTab(t.key)}>
+            {t.label} <span className="n">{items ? counts[t.key] ?? 0 : "…"}</span>
+          </button>
+        ))}
+      </div>
       <div className="adm-filters">
-        <select value={status} onChange={(e) => setStatus(e.target.value as ReservationStatus | "")}>
-          <option value="">Tous les statuts</option>
-          {(Object.keys(STATUS_LABELS_FR) as ReservationStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS_FR[s]}
-            </option>
-          ))}
-        </select>
+        <span className="muted">Date de visite du</span>
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <span className="muted">→</span>
+        <span className="muted">au</span>
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        <span className="muted">{items ? `${items.length} réservation(s)` : ""}</span>
       </div>
       {error && <div className="r-error">{error}</div>}
       <div className="adm-list">
-        {items === null ? <div className="adm-empty">Chargement…</div> : items.length === 0 ? <div className="adm-empty">Rien sur cette période.</div> : items.map((r) => <ReservationRow key={r.id} r={r} />)}
+        {items === null ? (
+          <div className="adm-empty">Chargement…</div>
+        ) : shown.length === 0 ? (
+          <div className="adm-empty">Rien dans cette catégorie sur cette période.</div>
+        ) : (
+          shown.map((r) => <ReservationRow key={r.id} r={r} showDecision />)
+        )}
       </div>
     </>
   );

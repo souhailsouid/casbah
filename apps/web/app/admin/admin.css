@@ -117,3 +117,14 @@
 @keyframes adm-fade { from { opacity: 0; } }
 @keyframes adm-rise { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .adm-modal, .adm-dialog { animation: none; } }
+
+/* historique : onglets par statut, ligne de décision */
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-tab { background: transparent; border: 1px solid rgba(201,164,92,.25); color: var(--creme); font-family: "Figtree", sans-serif; font-size: 12.5px; letter-spacing: .04em; padding: 8px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.adm-tab:hover { border-color: var(--or); color: var(--sable); }
+.adm-tab .n { min-width: 20px; padding: 1px 6px; text-align: center; font-size: 11px; border: 1px solid rgba(201,164,92,.35); color: var(--sable); }
+.adm-tab.on { border-color: var(--or); background: rgba(201,164,92,.12); color: var(--sable); }
+.adm-tab.on .n { background: var(--or); border-color: var(--or); color: var(--noir); }
+.adm-row .who .decision { margin-top: 4px; padding-top: 6px; border-top: 1px dashed rgba(201,164,92,.18); font-size: 12px; color: var(--creme-2); }
+.adm-row .who .decision.declined, .adm-row .who .decision.cancelled, .adm-row .who .decision.no_show { color: #e2a08f; }
+.adm-row .who .decision.confirmed { color: #8fd3a5; }
