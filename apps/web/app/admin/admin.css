@@ -128,3 +128,16 @@
 .adm-row .who .decision { margin-top: 4px; padding-top: 6px; border-top: 1px dashed rgba(201,164,92,.18); font-size: 12px; color: var(--creme-2); }
 .adm-row .who .decision.declined, .adm-row .who .decision.cancelled, .adm-row .who .decision.no_show { color: #e2a08f; }
 .adm-row .who .decision.confirmed { color: #8fd3a5; }
+
+/* confirmation + contacter le client */
+.adm-dialog .body { font-size: 14px; line-height: 1.55; color: var(--creme); }
+.adm-contact { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid rgba(201,164,92,.18); }
+.adm-contact h2 { margin-bottom: 0; }
+.adm-contact .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-contact .chip { background: transparent; border: 1px solid rgba(201,164,92,.35); color: var(--creme); font-family: "Figtree", sans-serif; font-size: 12px; padding: 7px 11px; cursor: pointer; }
+.adm-contact .chip:hover { border-color: var(--or); color: var(--sable); }
+.adm-contact .chip.on { background: var(--or); border-color: var(--or); color: var(--noir); }
+.adm-contact textarea { resize: vertical; min-height: 150px; background: rgba(19,13,7,.6); border: 1px solid rgba(201,164,92,.3); color: var(--sable); font-family: "Figtree", sans-serif; font-size: 14px; line-height: 1.5; padding: 12px; outline: none; }
+.adm-contact textarea:focus { border-color: var(--or); }
+.adm-contact .small { font-size: 12px; }
+.adm-contact .btns { display: flex; flex-wrap: wrap; gap: 8px; }

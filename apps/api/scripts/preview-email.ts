@@ -1,13 +1,15 @@
 /**
  * Aperçu HTML des e-mails clients (sans rien envoyer) à partir d'une réservation fictive.
- *   pnpm exec tsx scripts/preview-email.ts [confirmed|received|reminder|declined] [fr|en|ar] > apercu.html
+ *   pnpm exec tsx scripts/preview-email.ts [confirmed|received|reminder|declined|cancelled|annulation-restaurant] [fr|en|ar] > apercu.html
  */
 import { render } from "@react-email/components";
 import type { NotificationEvent, Reservation } from "@casbah/shared";
 import { ReservationEmail } from "../src/emails/reservation-email.js";
 import { buildMessage } from "../src/infra/notifications/templates.js";
 
-const event = `reservation.${process.argv[2] ?? "confirmed"}` as NotificationEvent;
+const kind = process.argv[2] ?? "confirmed";
+const byRestaurant = kind === "annulation-restaurant";
+const event = `reservation.${byRestaurant ? "cancelled" : kind}` as NotificationEvent;
 const locale = (process.argv[3] ?? "fr") as "fr" | "en" | "ar";
 const now = new Date().toISOString();
 const r = {
@@ -17,5 +19,5 @@ const r = {
   history: [], createdAt: now, updatedAt: now,
 } as unknown as Reservation;
 
-const msg = buildMessage(event, "customer", r, { cancelToken: "apercu", reason: "Créneau complet", merchantName: "La Casbah" });
+const msg = buildMessage(event, "customer", r, { cancelToken: "apercu", reason: byRestaurant ? "Fermeture exceptionnelle pour travaux au hammam" : "Créneau complet", byRestaurant, merchantName: "La Casbah" });
 process.stdout.write(await render(ReservationEmail({ ...msg.email, locale })));

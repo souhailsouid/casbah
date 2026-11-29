@@ -10,13 +10,16 @@ import { config } from "../../config.js";
 const MAX_ATTEMPTS = 3;
 const logs = () => getDb().collection(COLLECTIONS.notifications(RESTAURANT_ID));
 
-type Stored = Omit<NotificationLog, "id"> & { retry: { event: NotificationEvent; audience: Audience; reason?: string } };
+type Stored = Omit<NotificationLog, "id"> & { retry: { event: NotificationEvent; audience: Audience; reason?: string; byRestaurant?: boolean } };
 
 /**
  * Point d'entrée unique. Décide des destinataires et des canaux, journalise, envoie sans bloquer l'appelant.
  * Idempotent par (réservation, événement, canal, destinataire) : un événement n'est jamais envoyé deux fois.
  */
-export async function notify(event: NotificationEvent, r: Reservation, opts: { reason?: string } = {}): Promise<void> {
+/**
+ * opts.byRestaurant : annulation décidée par le restaurant (e-mail d'excuses avec motif, pas d'alerte au marchand).
+ */
+export async function notify(event: NotificationEvent, r: Reservation, opts: { reason?: string; byRestaurant?: boolean } = {}): Promise<void> {
   const restaurant = await getRestaurant();
   const plan: { audience: Audience; channel: NotificationChannel; to: string }[] = [];
 
@@ -27,7 +30,7 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
   if (r.customer.whatsappOptIn && whatsappReady) plan.push({ audience: "customer", channel: "whatsapp", to: r.customer.phone });
   if (r.customer.email) plan.push({ audience: "customer", channel: "email", to: r.customer.email });
   // Marchand : e-mail toujours (trace), WhatsApp si un numéro est configuré.
-  if (event === "reservation.received" || event === "reservation.cancelled") {
+  if (event === "reservation.received" || (event === "reservation.cancelled" && !opts.byRestaurant)) {
     plan.push({ audience: "merchant", channel: "email", to: restaurant.notifyEmail });
     if (restaurant.notifyWhatsapp && whatsappReady) plan.push({ audience: "merchant", channel: "whatsapp", to: restaurant.notifyWhatsapp });
   }
@@ -39,7 +42,7 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
     const ref = logs().doc(id);
     const exists = (await ref.get()).exists;
     if (exists) continue;
-    const msg = buildMessage(event, p.audience, r, { cancelToken: cancelTokenFor(r.id), reason: opts.reason, merchantName: restaurant.name });
+    const msg = buildMessage(event, p.audience, r, { cancelToken: cancelTokenFor(r.id), reason: opts.reason, byRestaurant: opts.byRestaurant, merchantName: restaurant.name });
     const log: Stored = {
       reservationId: r.id,
       event,
@@ -51,7 +54,7 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
       attempts: 0,
       createdAt: now,
       updatedAt: now,
-      retry: { event, audience: p.audience, reason: opts.reason },
+      retry: { event, audience: p.audience, reason: opts.reason, ...(opts.byRestaurant ? { byRestaurant: true } : {}) },
     };
     await ref.set(log);
     queued.push({ id, log });
@@ -65,7 +68,7 @@ export async function notify(event: NotificationEvent, r: Reservation, opts: { r
 
 async function deliver(id: string, log: Stored, r: Reservation): Promise<void> {
   const restaurant = await getRestaurant();
-  const msg = buildMessage(log.event, log.audience, r, { cancelToken: cancelTokenFor(r.id), reason: log.retry.reason, merchantName: restaurant.name });
+  const msg = buildMessage(log.event, log.audience, r, { cancelToken: cancelTokenFor(r.id), reason: log.retry.reason, byRestaurant: log.retry.byRestaurant, merchantName: restaurant.name });
   const ref = logs().doc(id);
   try {
     let providerMessageId: string;

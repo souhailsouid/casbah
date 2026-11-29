@@ -8,6 +8,8 @@ import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { StatusBadge, dateLabel } from "@/components/admin/ReservationRow";
 import ReasonDialog, { CANCEL_PRESETS, DECLINE_PRESETS } from "@/components/admin/ReasonDialog";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import ContactCustomer from "@/components/admin/ContactCustomer";
 import { useToast } from "@/components/admin/AdminShell";
 
 const EVENT_LABEL: Record<NotificationLog["event"], string> = {
@@ -52,6 +54,7 @@ function Detail() {
     }
   };
   const [dialog, setDialog] = useState<"decline" | "cancel" | null>(null);
+  const [ask, setAsk] = useState<"confirm" | "no_show" | null>(null);
 
   if (error) return <div className="r-error">{error}</div>;
   if (!data) return <p className="muted">Chargement…</p>;
@@ -110,7 +113,7 @@ function Detail() {
           <div className="acts" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {r.status === "pending" && (
               <>
-                <button className="btn sm" type="button" disabled={busy} onClick={() => act(() => adminApi.confirm(r.id), "Confirmée, client prévenu.")}>
+                <button className="btn sm" type="button" disabled={busy} onClick={() => setAsk("confirm")}>
                   <span>CONFIRMER</span>
                 </button>
                 <button
@@ -133,12 +136,13 @@ function Detail() {
                 >
                   <span>ANNULER</span>
                 </button>
-                <button className="btn sm ghost" type="button" disabled={busy} onClick={() => window.confirm("Marquer comme non venue ?") && act(() => adminApi.noShow(r.id), "Marquée non venue.")}>
+                <button className="btn sm ghost" type="button" disabled={busy} onClick={() => setAsk("no_show")}>
                   <span>NON VENUE</span>
                 </button>
               </>
             )}
           </div>
+          <ContactCustomer r={r} />
         </div>
 
         <div className="adm-card">
@@ -175,6 +179,41 @@ function Detail() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={ask !== null}
+        title={
+          ask === "no_show" ? (
+            <>
+              Marquer <em>non venue</em>
+            </>
+          ) : (
+            <>
+              Confirmer la <em>réservation</em>
+            </>
+          )
+        }
+        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${r.hour}h00 · ${r.persons} pers.`}
+        body={
+          ask === "no_show"
+            ? "La réservation passe dans l'historique comme « non venue ». Aucun message n'est envoyé au client."
+            : r.customer.email
+              ? `Le client reçoit aussitôt l'e-mail de confirmation à ${r.customer.email}.`
+              : "Ce client n'a pas laissé d'e-mail : pensez à le prévenir par téléphone ou WhatsApp."
+        }
+        confirmLabel={ask === "no_show" ? "MARQUER NON VENUE" : "CONFIRMER ET PRÉVENIR"}
+        tone={ask === "no_show" ? "danger" : "ok"}
+        busy={busy}
+        onClose={() => setAsk(null)}
+        onConfirm={async () => {
+          const kind = ask;
+          await act(
+            () => (kind === "no_show" ? adminApi.noShow(r.id) : adminApi.confirm(r.id)),
+            kind === "no_show" ? "Marquée non venue." : "Confirmée, client prévenu.",
+          );
+          setAsk(null);
+        }}
+      />
 
       <ReasonDialog
         open={dialog !== null}

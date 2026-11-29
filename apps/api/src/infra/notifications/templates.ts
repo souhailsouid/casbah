@@ -66,7 +66,7 @@ export function buildMessage(
   event: NotificationEvent,
   audience: Audience,
   r: Reservation,
-  opts: { cancelToken?: string; reason?: string; merchantName: string } = { merchantName: "La Casbah" },
+  opts: { cancelToken?: string; reason?: string; byRestaurant?: boolean; merchantName: string } = { merchantName: "La Casbah" },
 ): Message {
   const locale: Locale = audience === "merchant" ? "fr" : r.customer.locale;
   const date = formatDate(r.date, locale);
@@ -152,6 +152,20 @@ export function buildMessage(
         text: `${T.declinedTitle} — ${date} ${hour}`,
       };
     case "reservation.cancelled":
+      if (opts.byRestaurant) {
+        // Annulation décidée par le restaurant : excuses, motif, invitation à reprendre un créneau.
+        return {
+          whatsapp: { template: "casbah_reservation_cancelled", language: lang, params: [name, `${date} ${hour}`] },
+          email: {
+            subject: T.cancelledByUsSubject(date, hour),
+            title: T.cancelledByUsTitle,
+            lines: [T.hello(name), T.cancelledByUsBody(date, hour), opts.reason ? `${T.reasonLabel} ${opts.reason}` : "", T.cancelledByUsApology].filter(Boolean),
+            ticket: ticket(T.cancelledByUsEyebrow),
+            cta: { label: T.rebookCta, url: `${config.webUrl}/#bains` },
+          },
+          text: `${T.cancelledByUsTitle} — ${date} ${hour}${opts.reason ? ` — ${opts.reason}` : ""}`,
+        };
+      }
       return {
         whatsapp: { template: "casbah_reservation_cancelled", language: lang, params: [name, `${date} ${hour}`] },
         email: { subject: T.cancelledSubject, title: T.cancelledTitle, lines: [T.hello(name), T.cancelledBody(date, hour)] },
@@ -184,8 +198,15 @@ const TEXTS: Record<Locale, {
   confirmedHeadline: (firstName: string) => string; confirmedLead: string;
   labelRitual: string; labelSpace: string; labelGuests: string; labelRef: string;
   prepareTitle: string; prepareItems: (deposit: number) => string[]; cancelHint: string;
+  cancelledByUsSubject: (d: string, h: string) => string; cancelledByUsTitle: string; cancelledByUsEyebrow: string;
+  cancelledByUsBody: (d: string, h: string) => string; cancelledByUsApology: string;
 }> = {
   fr: {
+    cancelledByUsSubject: (d, h) => `Annulation de votre réservation du ${d} à ${h} — La Casbah`,
+    cancelledByUsTitle: "Nous sommes désolés",
+    cancelledByUsEyebrow: "RÉSERVATION ANNULÉE",
+    cancelledByUsBody: (d, h) => `Nous sommes contraints d'annuler votre réservation du ${d} à ${h}.`,
+    cancelledByUsApology: "Toutes nos excuses pour ce contretemps. Nous serions heureux de vous accueillir à une autre date.",
     receivedEyebrow: "DEMANDE REÇUE",
     confirmedEyebrow: "RÉSERVATION CONFIRMÉE",
     reminderEyebrow: "C'EST DEMAIN",
@@ -222,6 +243,11 @@ const TEXTS: Record<Locale, {
     reminderBody: "Arrivez 10 minutes en avance. Maillot de bain et serviette sont les bienvenus, le reste est fourni.",
   },
   en: {
+    cancelledByUsSubject: (d, h) => `Your booking on ${d} at ${h} has been cancelled — La Casbah`,
+    cancelledByUsTitle: "We are sorry",
+    cancelledByUsEyebrow: "BOOKING CANCELLED",
+    cancelledByUsBody: (d, h) => `We have to cancel your booking on ${d} at ${h}.`,
+    cancelledByUsApology: "We apologise for the inconvenience and would be delighted to welcome you on another date.",
     receivedEyebrow: "REQUEST RECEIVED",
     confirmedEyebrow: "BOOKING CONFIRMED",
     reminderEyebrow: "IT'S TOMORROW",
@@ -258,6 +284,11 @@ const TEXTS: Record<Locale, {
     reminderBody: "Please arrive 10 minutes early. Swimsuit and towel welcome, everything else is provided.",
   },
   ar: {
+    cancelledByUsSubject: (d, h) => `إلغاء حجزك ليوم ${d} الساعة ${h} — لا كسبة`,
+    cancelledByUsTitle: "نعتذر منك",
+    cancelledByUsEyebrow: "تم إلغاء الحجز",
+    cancelledByUsBody: (d, h) => `نضطر إلى إلغاء حجزك ليوم ${d} الساعة ${h}.`,
+    cancelledByUsApology: "نعتذر عن هذا الإزعاج ويسعدنا استقبالك في موعد آخر.",
     receivedEyebrow: "تم استلام الطلب",
     confirmedEyebrow: "تم تأكيد الحجز",
     reminderEyebrow: "موعدك غدًا",

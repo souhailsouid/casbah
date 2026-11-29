@@ -7,11 +7,14 @@ apps/web          site vitrine Next.js 15 (export statique) + interface marchand
 apps/api          API Fastify : réservations, notifications WhatsApp + e-mail, crons (Cloud Run)
 packages/shared   types, schémas zod, règles de créneaux, machine à états
 infra/            Terraform GCP : Cloud Run, Secret Manager, Scheduler, Firestore, WIF GitHub
-docs/             PLAN-BACKEND-RESERVATIONS.md (architecture et phasage)
+docs/             EXPLOITATION.md (prod, déploiement, pannes), JOURNAL.md (développements datés),
+                  PLAN-BACKEND-RESERVATIONS.md (architecture), apercus/ (aperçus HTML des e-mails)
+deploy/vps/       stack Docker de l'API sur le VPS (api + cron)
 maquette/         maquette HTML d'origine
 ```
 
 Site en ligne : **https://la-casbah.eu** (GitHub Pages, déployé à chaque push sur `main` ; domaine et DNS chez OVH).
+API : **https://api.la-casbah.eu** (VPS, `scripts/deploy-vps.sh`). **Exploitation : [docs/EXPLOITATION.md](docs/EXPLOITATION.md)** · historique des changements : [docs/JOURNAL.md](docs/JOURNAL.md).
 
 ## Démarrer
 
@@ -42,8 +45,9 @@ Le menu illustré est `apps/web/public/menu.jpg`. Les traductions EN/AR sont dan
 
 1. Le visiteur choisit rituel, espace, personnes, jour, créneau (disponibilités et affluence **réelles** via `GET /availability`), puis nom, téléphone, opt-in WhatsApp, e-mail facultatif.
 2. `POST /reservations` : validation zod, pot de miel, rate limit 5 / 10 min par IP, idempotence par UUID, anti-doublon, **transaction Firestore** sur la capacité du créneau.
-3. Notifications (`notify(event, réservation)`) : client par WhatsApp (template Meta) si opt-in, sinon e-mail ; marchand par e-mail (+ WhatsApp si configuré). Chaque envoi est journalisé (`notifications/`), relancé 3 fois en cas d'échec, mis à jour par les webhooks de livraison.
-4. Le marchand confirme ou refuse dans `/admin` (temps réel Firestore) → le client reçoit la confirmation avec lien d'annulation et `.ics`.
+Avant l'envoi, un écran « Tout est juste ? » fait relire réservation et coordonnées (liens « Modifier »), et le champ e-mail suggère la correction des fautes de domaine courantes.
+3. Notifications (`notify(event, réservation)`) : client par e-mail dès qu'il en a donné un, + WhatsApp s'il l'a accepté **et** que l'API Meta est configurée ; marchand par e-mail (+ WhatsApp si configuré). Annulation décidée par le restaurant : e-mail d'excuses dédié avec motif, sans alerte marchand. Chaque envoi est journalisé (`notifications/`), relancé 3 fois en cas d'échec, mis à jour par les webhooks de livraison.
+4. Le marchand confirme ou refuse dans `/admin` (pile en 3 colonnes, temps réel Firestore ; fenêtre de confirmation, motif pour refus/annulation) → le client reçoit la confirmation avec lien d'annulation et `.ics`. La fiche permet aussi de **contacter le client** (messages prêts, WhatsApp / e-mail / appel) ; l'onglet Historique classe par statut avec motif et auteur.
 5. Crons Cloud Scheduler : rappel J-1, clôture des réservations passées, relance des envois échoués.
 
 Détails, modèle de données et sécurité : [docs/PLAN-BACKEND-RESERVATIONS.md](docs/PLAN-BACKEND-RESERVATIONS.md).

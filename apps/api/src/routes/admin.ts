@@ -54,7 +54,7 @@ export async function adminRoutes(app: FastifyInstance) {
 
   r.post("/reservations/:id/cancel", { schema: { params: idParams, body: decisionSchema.optional() } }, async (req) => {
     const res = await transition(req.params.id, "cancelled", `admin:${req.user!.uid}`, req.body?.reason);
-    await notify("reservation.cancelled", res);
+    await notify("reservation.cancelled", res, { reason: req.body?.reason, byRestaurant: true });
     return { reservation: res };
   });
 

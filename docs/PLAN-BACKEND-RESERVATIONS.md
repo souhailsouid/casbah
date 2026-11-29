@@ -1,6 +1,6 @@
 # La Casbah — Plan back-end : réservations, WhatsApp, interface marchand
 
-_**29 novembre 2026 : hébergement de production revu** — API sur le VPS d'adel (stack Docker séparée, `api.la-casbah.eu`) + Firebase `casbah-prod` en offre gratuite Spark, à la place de Cloud Run / Terraform, pour démarrer à 0 € (voir README, « Production actuelle »). Les §10 et §11 décrivent l'option Cloud Run, gardée en réserve._
+_**29 novembre 2026 : en production** — site sur https://la-casbah.eu, API sur https://api.la-casbah.eu, e-mails Resend réels ; détails dans [EXPLOITATION.md](EXPLOITATION.md) et [JOURNAL.md](JOURNAL.md). Hébergement revu : — API sur le VPS d'adel (stack Docker séparée, `api.la-casbah.eu`) + Firebase `casbah-prod` en offre gratuite Spark, à la place de Cloud Run / Terraform, pour démarrer à 0 € (voir README, « Production actuelle »). Les §10 et §11 décrivent l'option Cloud Run, gardée en réserve._
 
 _26 septembre 2026 — plan d'architecture. **Phases 0 à 3 réalisées le jour même** (voir « État d'avancement » ci-dessous) ; reste la mise en production (comptes GCP, Meta, Resend)._
 
