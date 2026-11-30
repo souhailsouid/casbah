@@ -41,7 +41,11 @@ case "$cmd" in
       net=\$(docker network ls --format '{{.Name}}' | grep -E '_adel\$' | head -1)
       [ -n \"\$net\" ] || { echo 'Réseau Docker d adel introuvable' >&2; exit 1; }
       cd deploy/vps
-      ADEL_NETWORK=\$net APP_VERSION=\$(git rev-parse --short HEAD) docker compose up -d --build
+      export ADEL_NETWORK=\$net APP_VERSION=\$(git rev-parse --short HEAD)
+      docker compose build
+      # Conteneurs créés sous l'ancien nom de service « api » : retirés juste avant la recréation (quelques secondes de coupure)
+      docker ps -a --filter label=com.docker.compose.project=casbah --filter label=com.docker.compose.service=api -q | xargs -r docker rm -f
+      docker compose up -d --remove-orphans
       docker image prune -f >/dev/null
       echo '→ Rechargement du Caddy d adel (prise en compte de api.la-casbah.eu)'
       cd /root/adel-ai && grep -q 'api.la-casbah.eu' Caddyfile \

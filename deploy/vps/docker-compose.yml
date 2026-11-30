@@ -10,7 +10,10 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
-  api:
+  # Nom de service volontairement différent de « api » : sur le réseau partagé, Docker inscrit chaque nom de service
+  # comme nom d'hôte. Un service « api » ici répondait à la place de l'API d'adel une requête sur deux (404 en série
+  # sur adel.markets le 30/11/2026, après le premier déploiement du 29/11).
+  casbah-api:
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
@@ -46,7 +49,7 @@ services:
       && sed "s|__CRON_SECRET__|$$CRON_SECRET|g" /etc/casbah/crontab > /etc/crontabs/root
       && exec crond -f -l 8'
     depends_on:
-      - api
+      - casbah-api
     mem_limit: 50m
     networks:
       - adel
