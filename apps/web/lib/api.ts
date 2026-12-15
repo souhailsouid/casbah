@@ -54,3 +54,29 @@ export function getCancelInfo(id: string, token: string) {
 export function cancelReservation(id: string, token: string) {
   return request<{ id: string; status: string }>(`/reservations/${encodeURIComponent(id)}/cancel/${encodeURIComponent(token)}`, { method: "POST" });
 }
+
+/* ---------- Carte de fidélité ---------- */
+
+export interface LoyaltyProgram {
+  enabled: boolean;
+  stampsForReward: number;
+  rewardLabel: string;
+  referralEnabled: boolean;
+  reminderWeeks: number;
+}
+
+export function getLoyaltyProgram() {
+  return request<LoyaltyProgram>("/loyalty/program");
+}
+
+export function signupLoyalty(body: { name: string; email: string; phone?: string; reminderOptIn: boolean; ref?: string; locale?: "fr" | "en" | "ar"; website?: string }) {
+  return request<{ status: "created"; id: string; token: string } | { status: "exists" }>("/loyalty/cards", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function getLoyaltyCard(id: string, token: string) {
+  return request<import("@casbah/shared").LoyaltyCardView>(`/loyalty/cards/${encodeURIComponent(id)}/${encodeURIComponent(token)}`);
+}
+
+export function setLoyaltyReminders(id: string, token: string, optIn: boolean) {
+  return request<{ reminderOptIn: boolean }>(`/loyalty/cards/${encodeURIComponent(id)}/${encodeURIComponent(token)}/reminders`, { method: "POST", body: JSON.stringify({ optIn }) });
+}

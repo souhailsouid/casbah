@@ -145,3 +145,23 @@
 .adm-contact .subj span { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .26em; color: var(--or); }
 .adm-contact .subj input { background: rgba(19,13,7,.6); border: 1px solid rgba(201,164,92,.3); color: var(--sable); font-family: "Figtree", sans-serif; font-size: 14px; padding: 10px 12px; outline: none; }
 .adm-contact .subj input:focus { border-color: var(--or); }
+
+/* ---------- fidélité ---------- */
+.adm-fid-stamps { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-fid-stamps span { width: 26px; height: 26px; border-radius: 50%; border: 1px dashed rgba(201,164,92,.45); }
+.adm-fid-stamps span.on { border: 1px solid var(--or); background: var(--or); }
+.adm-fid-big { display: flex; flex-wrap: wrap; gap: 12px; }
+.adm-fid-big .btn { min-width: 220px; justify-content: center; }
+.adm-fid-reward { border: 1px solid var(--or); background: rgba(201,164,92,.12); padding: 12px 14px; color: var(--sable); }
+.adm-row.fid { grid-template-columns: 1fr auto; }
+
+/* Téléphone : la barre passe sur deux lignes (le personnel tamponne depuis un téléphone en scannant le QR). */
+@media (max-width: 640px) {
+  .adm-nav { flex-wrap: wrap; gap: 10px 16px; }
+  .adm-nav .who { margin-inline-start: auto; font-size: 11px; }
+  .adm-nav .links { order: 3; width: 100%; margin-inline-start: 0; overflow-x: auto; }
+  .adm-nav .links a { padding: 7px 10px; white-space: nowrap; }
+  .adm-dialog { padding: 24px 20px 20px; }
+  .adm-dialog .btns { flex-wrap: wrap; }
+  .adm-fid-big .btn { min-width: 0; flex: 1 1 100%; }
+}

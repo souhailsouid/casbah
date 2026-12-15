@@ -64,6 +64,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/liste" className={is("/admin/liste") ? "on" : ""}>
               Historique
             </Link>
+            <Link href="/admin/fidelite" className={is("/admin/fidelite") ? "on" : ""}>
+              Fidélité
+            </Link>
             <Link href="/admin/reglages" className={is("/admin/reglages") ? "on" : ""}>
               Réglages
             </Link>

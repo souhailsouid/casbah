@@ -2,6 +2,17 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 15 décembre 2026 — Carte de fidélité
+
+Demande : une carte de fidélité comme celle des barbiers vue sur Instagram (tampons, rappel des clients absents, parrainage), adaptée au hammam. Choix validés : le **personnel** tamponne (pas le client seul), récompense et seuil **réglés par Mohamed**, carte en **page web** (pas de Wallet Apple/Google), les trois volets dans la première version.
+
+- **Client** : `/fidelite` (inscription prénom + e-mail, suggestion de faute de domaine, rappel facultatif, pot de miel), puis la carte : tampons, récompense en attente, QR à montrer à l'accueil, lien de parrainage partageable, choix des rappels, historique. Le lien est gardé sur l'appareil (localStorage) pour rouvrir la carte. Bandeau sur l'accueil, visible seulement si le programme est ouvert.
+- **Accueil** : onglet « Fidélité » (recherche, création au comptoir), fiche ouverte par le scan du QR (ajouter un tampon, récompense utilisée, retirer un tampon avec motif, renvoyer la carte). Barre admin sur deux lignes sur téléphone.
+- **Règles** (`packages/shared/src/loyalty.ts`, testées) : chaque palier complet devient une récompense et la carte repart de zéro ; bonus de parrainage d'un tampon pour chacun à la première visite du filleul ; une seule relance par absence ; garde-fou contre le double tampon.
+- **API** : `routes/loyalty.ts`, `domain/loyalty.ts`, `infra/notifications/loyalty-emails.ts`, cron `/cron/loyalty-reminders` (ajouté à `deploy/vps/crontab`, 11 h).
+- **Tests** : 13 tests unitaires (shared) ; scénario de bout en bout ajouté à `apps/api/scripts/smoke.sh` (programme fermé → 403, inscription, doublon d'e-mail, mauvais jeton, parrainage, tampon refusé sans compte, double tampon, récompense, correction, relance unique, désinscription). Le smoke test était cassé à l'étape d'annulation (le journal console ne contient plus le lien) : le jeton est maintenant recalculé dans le script.
+- Vérifié dans le navigateur en local (émulateurs) : réglages → inscription → carte avec QR → fiche admin → tampon → confirmation du second tampon.
+
 ## 29 novembre 2026 — Mise en ligne sur la-casbah.eu et réservations réelles
 
 ### Contexte

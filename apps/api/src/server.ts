@@ -18,6 +18,7 @@ import { publicRoutes } from "./routes/public.js";
 import { adminRoutes } from "./routes/admin.js";
 import { webhookRoutes } from "./routes/webhooks.js";
 import { cronRoutes } from "./routes/cron.js";
+import { loyaltyAdminRoutes, loyaltyPublicRoutes } from "./routes/loyalty.js";
 
 export async function buildApp() {
   const app = Fastify({ logger: { level: config.env === "test" ? "silent" : "info" }, trustProxy: true });
@@ -35,7 +36,9 @@ export async function buildApp() {
   initializeFirebase();
 
   await app.register(publicRoutes);
+  await app.register(loyaltyPublicRoutes);
   await app.register(adminRoutes, { prefix: "/admin" });
+  await app.register(loyaltyAdminRoutes, { prefix: "/admin/loyalty" });
   await app.register(webhookRoutes, { prefix: "/webhooks" });
   await app.register(cronRoutes, { prefix: "/cron" });
 

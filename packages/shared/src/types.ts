@@ -98,6 +98,8 @@ export interface Restaurant {
   notifyEmail: string;
   notifyWhatsapp?: string; // E.164 du marchand
   settings: RestaurantSettings;
+  /** Carte de fidélité (absent = réglages par défaut, programme fermé). */
+  loyalty?: import("./loyalty.js").LoyaltySettings;
   createdAt: string;
 }
 

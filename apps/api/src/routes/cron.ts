@@ -4,6 +4,7 @@ import { config } from "../config.js";
 import { confirmedBefore, confirmedOn, pendingBefore, transition } from "../domain/reservations.js";
 import { getRestaurant } from "../domain/restaurant.js";
 import { notify, retryFailed } from "../infra/notifications/notify.js";
+import { runLoyaltyReminders } from "./loyalty.js";
 
 /** Tâches planifiées (Cloud Scheduler). Protégées par un secret partagé, pas par Firebase Auth. */
 export async function cronRoutes(app: FastifyInstance) {
@@ -32,6 +33,9 @@ export async function cronRoutes(app: FastifyInstance) {
     for (const r of stale) await transition(r.id, "declined", "system", "Créneau passé sans réponse");
     return { ok: true, completed: done.length, expired: stale.length };
   });
+
+  /** Carte de fidélité : relance des clients absents depuis N semaines (une fois par absence, s'ils l'ont accepté). */
+  app.post("/loyalty-reminders", async () => runLoyaltyReminders());
 
   /** Relance des notifications en échec (3 tentatives max). */
   app.post("/retry-notifications", async () => retryFailed());

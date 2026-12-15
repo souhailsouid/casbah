@@ -698,3 +698,25 @@ html[dir="rtl"] .foot-mark { font-family: "Amiri", serif; }
 .r-mail span { font-size: 12.5px; color: var(--creme-2); }
 .r-mail.none { border-color: rgba(176,86,63,.6); }
 .r-mail.none span { color: #e2a08f; font-size: 13px; }
+
+/* ---------- carte de fidélité (/fidelite) ---------- */
+.fid p { font-size: 15px; color: var(--creme); line-height: 1.55; }
+.fid p b { color: var(--sable); font-weight: 600; }
+.fid-form { display: flex; flex-direction: column; gap: 18px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fid-stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.fid-stamps span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(201,164,92,.45); border-radius: 50%; font-family: "Cormorant Garamond", Georgia, serif; font-size: 17px; color: var(--creme-2); }
+.fid-stamps span.on { border: 1px solid var(--or); background: var(--or); color: var(--noir); font-size: 20px; }
+.fid-reward { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--or); background: rgba(201,164,92,.12); padding: 14px 16px; }
+.fid-reward b { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 24px; color: var(--sable); }
+.fid-reward span { font-size: 13.5px; color: var(--creme); }
+.fid-qr { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fid-qr > div { width: min(220px, 60vw); background: var(--sable); padding: 8px; }
+.fid-qr svg { display: block; width: 100%; height: auto; }
+.fid-qr small { font-size: 12px; letter-spacing: .08em; color: var(--creme-2); }
+.fid-ref { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px solid rgba(201,164,92,.18); padding-top: 16px; }
+.fid-ref b { font-family: "Marcellus", serif; font-size: 12px; letter-spacing: .24em; color: var(--or); font-weight: 400; }
+.fid-ref span { font-size: 14px; color: var(--creme); }
+.fid-hist { list-style: none; display: flex; flex-direction: column; border-top: 1px solid rgba(201,164,92,.18); }
+.fid-hist li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(201,164,92,.1); font-size: 13.5px; color: var(--creme); }
+.fid-hist small { color: var(--creme-2); white-space: nowrap; }

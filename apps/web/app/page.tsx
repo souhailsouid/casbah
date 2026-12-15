@@ -10,6 +10,7 @@ import Bains from "@/components/Bains";
 import Table from "@/components/Table";
 import Offrir from "@/components/Offrir";
 import Groupes from "@/components/Groupes";
+import Fidelite from "@/components/Fidelite";
 import Avis from "@/components/Avis";
 import Infos from "@/components/Infos";
 import Footer from "@/components/Footer";
@@ -31,6 +32,7 @@ export default function Page() {
           <Table />
           <Offrir />
           <Groupes />
+          <Fidelite />
           <Avis />
           <Infos />
         </main>

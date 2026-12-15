@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Espace, Restaurant, RestaurantSettings } from "@casbah/shared";
+import { DEFAULT_LOYALTY, type Espace, type LoyaltySettings, type Restaurant, type RestaurantSettings } from "@casbah/shared";
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { useToast } from "@/components/admin/AdminShell";
@@ -21,6 +21,7 @@ export default function ReglagesPage() {
   const toast = useToast();
   const [r, setR] = useState<Restaurant | null>(null);
   const [s, setS] = useState<RestaurantSettings | null>(null);
+  const [l, setL] = useState<LoyaltySettings>(DEFAULT_LOYALTY);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,6 +31,7 @@ export default function ReglagesPage() {
       .then((x) => {
         setR(x);
         setS(x.settings);
+        setL({ ...DEFAULT_LOYALTY, ...(x.loyalty ?? {}) });
       })
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -55,9 +57,10 @@ export default function ReglagesPage() {
   const save = async () => {
     setBusy(true);
     try {
-      const updated = await adminApi.updateRestaurant({ name: r.name, phone: r.phone || undefined, notifyEmail: r.notifyEmail, notifyWhatsapp: r.notifyWhatsapp ?? "", settings: s });
+      const updated = await adminApi.updateRestaurant({ name: r.name, phone: r.phone || undefined, notifyEmail: r.notifyEmail, notifyWhatsapp: r.notifyWhatsapp ?? "", settings: s, loyalty: l });
       setR(updated);
       setS(updated.settings);
+      setL({ ...DEFAULT_LOYALTY, ...(updated.loyalty ?? {}) });
       toast("Réglages enregistrés.");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Enregistrement impossible.");
@@ -157,6 +160,40 @@ export default function ReglagesPage() {
             </table>
           ))}
         </div>
+      </div>
+
+      <div className="adm-card">
+        <h2>CARTE DE FIDÉLITÉ</h2>
+        <label className="r-check">
+          <input type="checkbox" checked={l.enabled} onChange={(e) => setL({ ...l, enabled: e.target.checked })} />
+          <span>Programme ouvert (visible sur le site, inscriptions possibles)</span>
+        </label>
+        <div className="adm-form">
+          <div className="r-field">
+            <label>TAMPONS POUR UNE RÉCOMPENSE</label>
+            <input type="number" min={2} max={50} value={l.stampsForReward} onChange={(e) => setL({ ...l, stampsForReward: +e.target.value })} />
+          </div>
+          <div className="r-field">
+            <label>RÉCOMPENSE (TEXTE MONTRÉ AU CLIENT)</label>
+            <input value={l.rewardLabel} maxLength={120} onChange={(e) => setL({ ...l, rewardLabel: e.target.value })} placeholder="Une entrée aux bains offerte" />
+          </div>
+          <div className="r-field">
+            <label>RAPPEL APRÈS (SEMAINES SANS VISITE)</label>
+            <input type="number" min={1} max={52} value={l.reminderWeeks} onChange={(e) => setL({ ...l, reminderWeeks: +e.target.value })} />
+          </div>
+          <div className="r-field">
+            <label>DÉLAI MINIMAL ENTRE DEUX TAMPONS (MIN)</label>
+            <input type="number" min={0} max={1440} value={l.minMinutesBetweenStamps} onChange={(e) => setL({ ...l, minMinutesBetweenStamps: +e.target.value })} />
+          </div>
+        </div>
+        <label className="r-check">
+          <input type="checkbox" checked={l.reminderEnabled} onChange={(e) => setL({ ...l, reminderEnabled: e.target.checked })} />
+          <span>Rappel automatique par e-mail (seulement aux clients qui l'ont accepté, une fois par absence)</span>
+        </label>
+        <label className="r-check">
+          <input type="checkbox" checked={l.referralEnabled} onChange={(e) => setL({ ...l, referralEnabled: e.target.checked })} />
+          <span>Parrainage : un tampon pour le parrain et un pour l'ami à sa première visite</span>
+        </label>
       </div>
 
       <div>

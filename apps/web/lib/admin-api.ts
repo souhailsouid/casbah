@@ -1,6 +1,6 @@
 "use client";
 
-import type { NotificationLog, Reservation, Restaurant } from "@casbah/shared";
+import type { LoyaltyCard, LoyaltySettings, NotificationLog, Reservation, Restaurant } from "@casbah/shared";
 import { API_URL, ApiError } from "./api";
 import { getFirebaseAuth } from "./firebase-client";
 
@@ -37,4 +37,15 @@ export const adminApi = {
   noShow: (id: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/no-show`, { method: "POST", body: "{}" }),
   restaurant: () => adminFetch<Restaurant>("/restaurant"),
   updateRestaurant: (patch: Partial<Restaurant>) => adminFetch<Restaurant>("/restaurant", { method: "PUT", body: JSON.stringify(patch) }),
+  loyalty: {
+    list: (q = "") => adminFetch<{ items: LoyaltyCard[] }>(`/loyalty/cards${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+    get: (id: string) => adminFetch<{ card: LoyaltyCard; settings: LoyaltySettings }>(`/loyalty/cards/${encodeURIComponent(id)}`),
+    create: (body: { name: string; email: string; phone?: string; reminderOptIn: boolean }) =>
+      adminFetch<{ card: LoyaltyCard; created: boolean }>("/loyalty/cards", { method: "POST", body: JSON.stringify(body) }),
+    stamp: (id: string, force = false) =>
+      adminFetch<{ card: LoyaltyCard; unlocked: number; referrerBonus: boolean }>(`/loyalty/cards/${encodeURIComponent(id)}/stamp`, { method: "POST", body: JSON.stringify({ force }) }),
+    redeem: (id: string) => adminFetch<{ card: LoyaltyCard }>(`/loyalty/cards/${encodeURIComponent(id)}/redeem`, { method: "POST", body: "{}" }),
+    correct: (id: string, reason: string) => adminFetch<{ card: LoyaltyCard }>(`/loyalty/cards/${encodeURIComponent(id)}/correct`, { method: "POST", body: JSON.stringify({ reason }) }),
+    resend: (id: string) => adminFetch<{ ok: true }>(`/loyalty/cards/${encodeURIComponent(id)}/resend`, { method: "POST", body: "{}" }),
+  },
 };

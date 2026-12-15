@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { loyaltySettingsSchema } from "./loyalty.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** E.164 : +33612345678 */
@@ -70,6 +71,7 @@ export const restaurantUpdateSchema = z.object({
   notifyEmail: z.string().trim().email().optional(),
   notifyWhatsapp: z.string().trim().regex(E164_RE).optional().or(z.literal("")),
   settings: settingsSchema.optional(),
+  loyalty: loyaltySettingsSchema.optional(),
 });
 
 /** Normalise un numéro saisi en France (« 06 12 34 56 78 ») en E.164. Retourne null si illisible. */

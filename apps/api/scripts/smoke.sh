@@ -91,8 +91,8 @@ sleep 1
 echo "▶ journal des notifications"
 curl -sf "$API/admin/reservations/$ID" -H "$AUTH" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const n of JSON.parse(s).notifications)console.log("   ",n.event,n.channel,n.audience,"→",n.status)})'
 
-echo "▶ annulation par lien (jeton extrait du message console)"
-TOKEN_CANCEL=$(grep -o 'annulation?id=[A-Za-z0-9]*&token=[A-Za-z0-9_-]*' "$LOG" | head -1 | sed 's/.*token=//')
+echo "▶ annulation par lien (jeton recalculé comme l'API : HMAC du secret, le journal console ne contient plus le lien)"
+TOKEN_CANCEL=$(ID="$ID" node -e 'console.log(require("node:crypto").createHmac("sha256", process.env.CRON_SECRET).update(process.env.ID).digest("base64url"))')
 curl -sf "$API/reservations/$ID/cancel/$TOKEN_CANCEL" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("   résumé :",j.name,j.date,j.hour+"h",j.canCancel?"annulable":"non annulable")})'
 curl -sf -X POST "$API/reservations/$ID/cancel/$TOKEN_CANCEL" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log("   statut :",JSON.parse(s).status))'
 
@@ -104,5 +104,56 @@ curl -sf -X POST "$API/cron/retry-notifications" -H "x-cron-secret: $CRON_SECRET
 
 echo "▶ webhook WhatsApp sans signature → 401"
 curl -s -o /dev/null -w "   HTTP %{http_code}\n" -X POST "$API/webhooks/whatsapp" -H 'Content-Type: application/json' -d '{}'
+
+echo "▶ fidélité : programme fermé par défaut → 403"
+curl -s -o /dev/null -w "   HTTP %{http_code}\n" -X POST "$API/loyalty/cards" -H 'Content-Type: application/json' -d '{"name":"Amina Test","email":"amina@example.com"}'
+
+echo "▶ fidélité : ouverture (3 tampons = un thé offert)"
+curl -sf -X PUT "$API/admin/restaurant" -H "$AUTH" -H 'Content-Type: application/json' -d '{"loyalty":{"enabled":true,"stampsForReward":3,"rewardLabel":"Un thé offert","reminderEnabled":true,"reminderWeeks":4,"referralEnabled":true,"minMinutesBetweenStamps":60}}' | jq -c '.loyalty'
+curl -sf "$API/loyalty/program" | jq -c .
+
+echo "▶ fidélité : inscription d'Amina (relance acceptée)"
+A=$(curl -sf -X POST "$API/loyalty/cards" -H 'Content-Type: application/json' -d '{"name":"Amina Test","email":"Amina@Example.com","reminderOptIn":true}')
+echo "   $(echo "$A" | jq -c '{status,id}')"
+A_ID=$(echo "$A" | jq -r .id); A_TOK=$(echo "$A" | jq -r .token)
+A_CODE=$(curl -sf "$API/loyalty/cards/$A_ID/$A_TOK" | jq -r .referralCode)
+echo "   code de parrainage : $A_CODE"
+echo "▶ fidélité : même e-mail → pas de seconde carte"
+curl -sf -X POST "$API/loyalty/cards" -H 'Content-Type: application/json' -d '{"name":"Amina Bis","email":"amina@example.com"}' | jq -c .
+echo "▶ fidélité : mauvais jeton → 404"
+curl -s -o /dev/null -w "   HTTP %{http_code}\n" "$API/loyalty/cards/$A_ID/xxxxxxxxxxxxxxxxxxxxxxxx"
+
+echo "▶ fidélité : Bilal s'inscrit avec le lien d'Amina"
+B=$(curl -sf -X POST "$API/loyalty/cards" -H 'Content-Type: application/json' -d "{\"name\":\"Bilal Test\",\"email\":\"bilal@example.com\",\"ref\":\"$A_CODE\"}")
+B_ID=$(echo "$B" | jq -r .id)
+echo "▶ fidélité : client seul ne peut pas tamponner → 401"
+curl -s -o /dev/null -w "   HTTP %{http_code}\n" -X POST "$API/admin/loyalty/cards/$B_ID/stamp" -H 'Content-Type: application/json' -d '{}'
+echo "▶ fidélité : 1re visite de Bilal (tampon + bonus parrainage des deux côtés)"
+curl -sf -X POST "$API/admin/loyalty/cards/$B_ID/stamp" -H "$AUTH" -H 'Content-Type: application/json' -d '{}' | jq -c '{stamps:.card.stamps,rewards:.card.rewardsAvailable,visits:.card.totalVisits,referrerBonus}'
+curl -sf "$API/admin/loyalty/cards/$A_ID" -H "$AUTH" | jq -c '{amina_stamps:.card.stamps}'
+echo "▶ fidélité : second tampon tout de suite → 409"
+curl -s -o /dev/null -w "   HTTP %{http_code}\n" -X POST "$API/admin/loyalty/cards/$B_ID/stamp" -H "$AUTH" -H 'Content-Type: application/json' -d '{}'
+echo "▶ fidélité : forcé → 3e tampon, récompense débloquée"
+curl -sf -X POST "$API/admin/loyalty/cards/$B_ID/stamp" -H "$AUTH" -H 'Content-Type: application/json' -d '{"force":true}' | jq -c '{stamps:.card.stamps,rewards:.card.rewardsAvailable,unlocked}'
+echo "▶ fidélité : récompense utilisée, puis plus rien à utiliser → 409"
+curl -sf -X POST "$API/admin/loyalty/cards/$B_ID/redeem" -H "$AUTH" -H 'Content-Type: application/json' -d '{}' | jq -c '{rewards:.card.rewardsAvailable,used:.card.rewardsUsed}'
+curl -s -o /dev/null -w "   HTTP %{http_code}\n" -X POST "$API/admin/loyalty/cards/$B_ID/redeem" -H "$AUTH" -H 'Content-Type: application/json' -d '{}'
+echo "▶ fidélité : correction d'un tampon d'Amina"
+curl -sf -X POST "$API/admin/loyalty/cards/$A_ID/correct" -H "$AUTH" -H 'Content-Type: application/json' -d '{"reason":"Tampon ajouté par erreur"}' | jq -c '{stamps:.card.stamps}'
+echo "▶ fidélité : recherche"
+curl -sf "$API/admin/loyalty/cards?q=bilal" -H "$AUTH" | jq -c '[.items[].name]'
+
+echo "▶ fidélité : relance (dernière visite d'Amina vieillie de 6 semaines dans l'émulateur)"
+OLD=$(node -e 'console.log(new Date(Date.now()-42*86400000).toISOString())')
+curl -sf -X PATCH "http://127.0.0.1:8080/v1/projects/casbah-dev/databases/(default)/documents/restaurants/la-casbah/loyaltyCards/$A_ID?updateMask.fieldPaths=lastVisitAt" \
+  -H 'Authorization: Bearer owner' -H 'Content-Type: application/json' -d "{\"fields\":{\"lastVisitAt\":{\"stringValue\":\"$OLD\"}}}" >/dev/null
+curl -sf -X POST "$API/cron/loyalty-reminders" -H "x-cron-secret: $CRON_SECRET"; echo
+echo "   (second passage : aucune nouvelle relance)"
+curl -sf -X POST "$API/cron/loyalty-reminders" -H "x-cron-secret: $CRON_SECRET"; echo
+echo "▶ fidélité : Amina refuse les rappels depuis sa carte"
+curl -sf -X POST "$API/loyalty/cards/$A_ID/$A_TOK/reminders" -H 'Content-Type: application/json' -d '{"optIn":false}' | jq -c .
+sleep 1
+echo "▶ fidélité : e-mails (mode console)"
+grep '"service":"email"' "$LOG" | grep -E 'fidélité|récompense|parrainage|vapeur' | jq -r '"   " + .to + " · " + .subject' || true
 
 echo "✔ scénario terminé (journal API : $LOG)"

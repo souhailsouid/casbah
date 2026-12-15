@@ -5,3 +5,5 @@
 30 3 * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/complete-past
 # Relance des notifications en échec
 */15 * * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/retry-notifications
+# Carte de fidélité : relance des clients absents (11 h, après les rappels J-1)
+0 11 * * * curl -fsS -X POST -H "x-cron-secret: __CRON_SECRET__" http://casbah-api:3000/cron/loyalty-reminders
