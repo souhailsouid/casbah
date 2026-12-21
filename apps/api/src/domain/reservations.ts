@@ -3,6 +3,8 @@ import {
   ACOMPTE_PAR_PERSONNE,
   COLLECTIONS,
   FORFAITS,
+  formatHour,
+  slotKey,
   RESTAURANT_ID,
   canTransition,
   isActive,
@@ -71,7 +73,7 @@ export async function createReservation(input: CreateReservationInput): Promise<
   if (!dup.empty) throw new DomainError("duplicate", "Une demande existe déjà pour ce numéro sur ce créneau.", 409);
 
   const now = new Date().toISOString();
-  const forfait = FORFAITS[input.forfait];
+  const forfait = restaurant.offers?.find((o) => o.id === input.forfait) ?? FORFAITS[input.forfait];
   const stored: StoredReservation = {
     restaurantId: RESTAURANT_ID,
     status: "pending",
@@ -101,14 +103,14 @@ export async function createReservation(input: CreateReservationInput): Promise<
   await getDb().runTransaction(async (tx) => {
     const slotSnap = await tx.get(slotRef);
     const counts = (slotSnap.data()?.counts as Record<string, number> | undefined) ?? {};
-    const used = counts[String(input.hour)] ?? 0;
+    const used = counts[slotKey(input.hour)] ?? 0;
     if (used + input.persons > capacity) {
       throw new DomainError("full", `Il ne reste que ${Math.max(0, capacity - used)} place(s) sur ce créneau.`, 409);
     }
     tx.set(ref, stored);
     tx.set(
       slotRef,
-      { date: input.date, espace: input.espace, updatedAt: now, counts: { [String(input.hour)]: FieldValue.increment(input.persons) } },
+      { date: input.date, espace: input.espace, updatedAt: now, counts: { [slotKey(input.hour)]: FieldValue.increment(input.persons) } },
       { merge: true },
     );
   });
@@ -144,7 +146,7 @@ export async function transition(id: string, to: ReservationStatus, by: Actor, r
     // Libère la capacité quand la réservation cesse d'occuper le créneau (sauf « terminée » : créneau passé).
     if (isActive(data.status) && !isActive(to) && to !== "completed") {
       const slotRef = slots().doc(slotDocId(data.date, data.espace));
-      tx.set(slotRef, { updatedAt: now, counts: { [String(data.hour)]: FieldValue.increment(-data.persons) } }, { merge: true });
+      tx.set(slotRef, { updatedAt: now, counts: { [slotKey(data.hour)]: FieldValue.increment(-data.persons) } }, { merge: true });
     }
     result = toReservation(id, { ...data, ...patch } as StoredReservation);
   });
@@ -169,7 +171,7 @@ export async function cancelByCustomer(id: string, token: string): Promise<Reser
   if (!r) throw new DomainError("not_found", "Lien d'annulation invalide", 404);
   if (!isActive(r.status)) throw new DomainError("invalid_transition", "Cette réservation n'est plus active", 409);
   const { settings } = await getRestaurant();
-  const slotTime = new Date(`${r.date}T${String(r.hour).padStart(2, "0")}:00:00+02:00`); // approximation Europe/Paris
+  const slotTime = new Date(`${r.date}T${formatHour(r.hour, true)}:00+02:00`); // approximation Europe/Paris
   const hoursLeft = (slotTime.getTime() - Date.now()) / 3_600_000;
   if (hoursLeft < settings.cancelDeadlineHours) {
     throw new DomainError("too_late", `Annulation possible jusqu'à ${settings.cancelDeadlineHours} h avant. Appelez-nous.`, 409);

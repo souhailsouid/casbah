@@ -71,17 +71,6 @@ export default function Effects() {
     window.addEventListener("scroll", onScroll, { passive: true });
     cleanups.push(() => window.removeEventListener("scroll", onScroll));
 
-    /* ---------- fond vert sur le chapitre Table ---------- */
-    const table = document.getElementById("table");
-    if (table) {
-      const tio = new IntersectionObserver(
-        (entries) => entries.forEach((e) => body.classList.toggle("mode-vert", e.isIntersecting)),
-        { rootMargin: "-42% 0px -42% 0px" },
-      );
-      tio.observe(table);
-      cleanups.push(() => tio.disconnect());
-    }
-
     /* ---------- vapeur ---------- */
     const cv = document.getElementById("steam") as HTMLCanvasElement | null;
     if (cv && !reduced) {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FORFAITS, STATUS_LABELS_FR, type Reservation } from "@casbah/shared";
+import { FORFAITS, STATUS_LABELS_FR, type Reservation, formatHour } from "@casbah/shared";
 
 const JOURS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -46,7 +46,7 @@ export default function ReservationRow({
         <small>
           {l.dow} {l.day} {l.month}
         </small>
-        <b>{r.hour}h00</b>
+        <b>{formatHour(r.hour)}</b>
       </div>
       <div className="who">
         <b>

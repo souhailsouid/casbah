@@ -31,7 +31,7 @@ export interface Reservation {
   espace: Espace;
   persons: number;
   date: string; // YYYY-MM-DD (fuseau de l'établissement)
-  hour: number; // 15 = 15h00
+  hour: number; // heure décimale : 15 = 15h00, 20.5 = 20h30
   priceTotal: number;
   depositDue: number;
   customer: Customer;
@@ -91,6 +91,20 @@ export interface RestaurantSettings {
   closedDates: string[];
 }
 
+/** Offre affichée sur la page d'accueil (modifiable dans l'interface marchand). */
+export interface Offer {
+  id: ForfaitId;
+  titre: string;
+  /** Phrase courte sous le titre. */
+  description: string;
+  /** Prix par personne, en euros. */
+  prix: number;
+  /** Durée affichée, ex. « 2H30 ». */
+  duree: string;
+  /** Caractéristiques (2 à 4 lignes). */
+  inclus: string[];
+}
+
 export interface Restaurant {
   id: string;
   name: string;
@@ -98,6 +112,8 @@ export interface Restaurant {
   notifyEmail: string;
   notifyWhatsapp?: string; // E.164 du marchand
   settings: RestaurantSettings;
+  /** Les 3 offres de la page d'accueil (absent = offres par défaut). */
+  offers?: Offer[];
   /** Carte de fidélité (absent = réglages par défaut, programme fermé). */
   loyalty?: import("./loyalty.js").LoyaltySettings;
   createdAt: string;

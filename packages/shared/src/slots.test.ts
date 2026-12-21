@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS } from "./constants.js";
-import { addDays, buildAvailability, dayOfWeek, openingHours, validateSlot } from "./slots.js";
+import { DEFAULT_OFFERS, DEFAULT_SETTINGS, resolveOffers } from "./constants.js";
+import { addDays, buildAvailability, dayOfWeek, formatHour, openingHours, slotKey, validateSlot } from "./slots.js";
 import { canTransition } from "./reservation-state.js";
-import { normalizePhone } from "./schemas.js";
+import { createReservationSchema, normalizePhone, offersSchema } from "./schemas.js";
 
 describe("horaires", () => {
   it("connaît le jour de la semaine sans fuseau", () => {
@@ -44,6 +44,46 @@ describe("disponibilités", () => {
     expect(validateSlot({ settings: DEFAULT_SETTINGS, espace: "hommes", date: "2026-09-29", hour: 15, now })).toEqual({ ok: false, reason: "closed" });
     expect(validateSlot({ settings: DEFAULT_SETTINGS, espace: "femmes", date: "2026-09-28", hour: 11, now })).toEqual({ ok: false, reason: "too_soon" });
     expect(validateSlot({ settings: DEFAULT_SETTINGS, espace: "femmes", date: "2026-09-28", hour: 12, now })).toEqual({ ok: true });
+  });
+});
+
+describe("créneaux à la minute", () => {
+  const settings = { ...DEFAULT_SETTINGS, hours: { ...DEFAULT_SETTINGS.hours, hommes: { default: [15, 20.5] as [number, number], byDay: {}, closedDays: [2] } } };
+  const now = new Date("2026-09-28T10:00:00+02:00");
+  it("propose toujours le dernier créneau réglé, même à la demi-heure", () => {
+    expect(openingHours(settings, "hommes", "2026-09-28")).toEqual([15, 16, 17, 18, 19, 20, 20.5]);
+    expect(validateSlot({ settings, espace: "hommes", date: "2026-09-28", hour: 20.5, now })).toEqual({ ok: true });
+    expect(validateSlot({ settings, espace: "hommes", date: "2026-09-28", hour: 19.5, now })).toEqual({ ok: false, reason: "closed" });
+  });
+  it("part du premier créneau, même à la demi-heure", () => {
+    const s = { ...settings, hours: { ...settings.hours, hommes: { default: [14.5, 17] as [number, number], byDay: {} } } };
+    expect(openingHours(s, "hommes", "2026-09-28")).toEqual([14.5, 15.5, 16.5, 17]);
+  });
+  it("écrit l'heure et la clé du compteur", () => {
+    expect(formatHour(15)).toBe("15h00");
+    expect(formatHour(20.5)).toBe("20h30");
+    expect(formatHour(9.25, true)).toBe("09:15");
+    expect(slotKey(15)).toBe("15");
+    expect(slotKey(20.5)).toBe("20h30");
+    expect(createReservationSchema.shape.hour.safeParse(20.5).success).toBe(true);
+    expect(createReservationSchema.shape.hour.safeParse(20.4).success).toBe(false);
+  });
+});
+
+describe("offres", () => {
+  it("complète les offres enregistrées avec les valeurs par défaut", () => {
+    const offers = resolveOffers([{ ...DEFAULT_OFFERS[1]!, prix: 70, inclus: ["A", "B"] }]);
+    expect(offers.map((o) => o.id)).toEqual(["entree", "rituel", "evasion"]);
+    expect(offers[1]!.prix).toBe(70);
+    expect(offers[1]!.inclus).toEqual(["A", "B"]);
+    expect(offers[0]).toEqual(DEFAULT_OFFERS[0]);
+  });
+  it("accepte 2 à 4 caractéristiques", () => {
+    const mk = (n: number) => DEFAULT_OFFERS.map((o) => ({ ...o, inclus: Array.from({ length: n }, (_, i) => `ligne ${i}`) }));
+    expect(offersSchema.safeParse(mk(2)).success).toBe(true);
+    expect(offersSchema.safeParse(mk(4)).success).toBe(true);
+    expect(offersSchema.safeParse(mk(1)).success).toBe(false);
+    expect(offersSchema.safeParse(mk(5)).success).toBe(false);
   });
 });
 

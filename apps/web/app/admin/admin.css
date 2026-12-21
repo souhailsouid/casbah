@@ -70,6 +70,22 @@
 .adm-hours td:first-child { color: var(--creme-2); width: 90px; }
 .adm-hours input[type="number"] { width: 64px; background: none; border: 1px solid rgba(201,164,92,.3); color: var(--sable); padding: 5px 6px; font-family: "Figtree", sans-serif; }
 .adm-hours input[type="checkbox"] { accent-color: var(--or); }
+.adm-hours-h td { font-size: 10.5px; letter-spacing: .08em; color: var(--creme-2); text-transform: uppercase; border-bottom: 0; padding-bottom: 0; }
+.adm-time { display: inline-flex; gap: 4px; white-space: nowrap; }
+.adm-time select { background: #1A1209; border: 1px solid rgba(201,164,92,.3); color: var(--sable); padding: 6px 4px; font-family: "Figtree", sans-serif; font-size: 13px; min-height: 34px; }
+.adm-time select:focus-visible, .adm-offer input:focus-visible, .adm-feature button:focus-visible, .adm-add:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
+
+/* offres de la page d'accueil */
+.adm-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: start; }
+.adm-offer { border: 1px solid rgba(201,164,92,.22); padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.adm-offer legend { padding: 0 8px; font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .22em; color: var(--or); }
+.adm-offer .r-field input { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1px solid rgba(201,164,92,.35); color: var(--sable); font-family: "Figtree", sans-serif; font-size: 15px; padding: 9px 2px; outline: none; }
+.adm-offer .r-field input:focus { border-bottom-color: var(--or); }
+.adm-offer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.adm-feature { display: flex; align-items: center; gap: 8px; }
+.adm-feature button { flex-shrink: 0; width: 34px; height: 34px; background: none; border: 1px solid rgba(201,164,92,.3); color: var(--or); font-size: 18px; line-height: 1; cursor: pointer; }
+.adm-feature button:disabled { opacity: .3; cursor: not-allowed; }
+.adm-add { align-self: flex-start; background: none; border: 1px dashed rgba(201,164,92,.45); color: var(--or-2); font-family: "Figtree", sans-serif; font-size: 13px; padding: 8px 12px; cursor: pointer; margin-top: 4px; }
 .adm-toast { position: fixed; bottom: 22px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--or); color: var(--noir); padding: 12px 20px; font-size: 13px; font-weight: 600; letter-spacing: .06em; z-index: 50; }
 .adm-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .adm-filters select, .adm-filters input { background: #1A1209; border: 1px solid rgba(201,164,92,.35); color: var(--sable); padding: 8px 10px; font-family: "Figtree", sans-serif; font-size: 13px; }

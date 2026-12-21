@@ -2,12 +2,12 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { FORFAITS, TEMPERATURES } from "@/data/site";
+import { TEMPERATURES } from "@/data/site";
 import { euros } from "@/lib/format";
 
 export default function Bains() {
   const { t } = useI18n();
-  const { openResa } = useSite();
+  const { openResa, forfaits } = useSite();
 
   return (
     <>
@@ -40,7 +40,7 @@ export default function Bains() {
           </div>
 
           <div className="forfaits">
-            {FORFAITS.map((f, i) => (
+            {forfaits.map((f, i) => (
               <article
                 key={f.id}
                 className={"forfait" + (f.star ? " star" : "")}
@@ -49,7 +49,7 @@ export default function Bains() {
                 style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}
                 role="button"
                 tabIndex={0}
-                aria-label={`${t("RÉSERVER")} ${f.nom}`}
+                aria-label={`${t("RÉSERVER")} ${f.titre}`}
                 onClick={() => openResa(f.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -60,14 +60,11 @@ export default function Bains() {
               >
                 {f.star && <div className="tag">{t("LE PLUS CHOISI")}</div>}
                 <div className="num">{f.num}</div>
-                <h3>
-                  {f.titre[0]}
-                  <br />
-                  {f.titre[1]}
-                </h3>
+                <h3>{f.titre}</h3>
+                <p className="desc">{t(f.description)}</p>
                 <ul>
-                  {f.inclus.map((l) => (
-                    <li key={l}>{t(l)}</li>
+                  {f.inclus.map((l, k) => (
+                    <li key={k}>{t(l)}</li>
                   ))}
                 </ul>
                 <div className="foot">

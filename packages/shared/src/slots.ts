@@ -31,14 +31,35 @@ export function isClosedDay(settings: RestaurantSettings, espace: Espace, date: 
   return (settings.hours[espace].closedDays ?? []).includes(dow);
 }
 
-/** Heures (entières) ouvertes à la réservation pour un espace et une date. */
+const quarter = (h: number) => Math.round(h * 4) / 4;
+
+/** 15 → « 15h00 », 20.5 → « 20h30 » ; avec `colon`, « 20:30 ». */
+export function formatHour(hour: number, colon = false): string {
+  const total = Math.round(hour * 60);
+  const h = Math.floor(total / 60);
+  const m = String(total % 60).padStart(2, "0");
+  return colon ? `${String(h).padStart(2, "0")}:${m}` : `${h}h${m}`;
+}
+
+/** Clé du compteur d'un créneau : « 15 » pour 15h00 (format historique), « 20h30 » pour 20h30. */
+export function slotKey(hour: number): string {
+  return Number.isInteger(hour) ? String(hour) : formatHour(hour);
+}
+
+/**
+ * Créneaux (heures décimales) ouverts à la réservation pour un espace et une date :
+ * un créneau par heure à partir du premier, et le dernier créneau réglé est toujours proposé
+ * (ex. 15h00 → 20h30 donne 15h, 16h, …, 20h, 20h30).
+ */
 export function openingHours(settings: RestaurantSettings, espace: Espace, date: string): number[] {
   if (isClosedDay(settings, espace, date)) return [];
   const dow = dayOfWeek(date) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
   const range = settings.hours[espace].byDay[dow] ?? settings.hours[espace].default;
-  const [start, last] = range;
+  const start = quarter(range[0]);
+  const last = quarter(range[1]);
   const out: number[] = [];
-  for (let h = Math.ceil(start); h <= Math.floor(last); h++) out.push(h);
+  for (let h = start; h <= last; h += 1) out.push(h);
+  if (last > start && !out.includes(last)) out.push(last);
   return out;
 }
 
@@ -73,7 +94,7 @@ export function buildAvailability(params: {
     const slots = hours
       .filter((h) => !(date === today && h <= nowHour + 1)) // au moins 1 h d'avance
       .map((h) => {
-        const used = counts[String(h)] ?? 0;
+        const used = counts[slotKey(h)] ?? 0;
         return { hour: h, remaining: Math.max(0, capacity - used), affluence: affluenceOf(used, capacity) };
       });
     out.push({ date, closed: hours.length === 0, slots });

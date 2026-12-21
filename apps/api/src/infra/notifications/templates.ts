@@ -1,4 +1,5 @@
-import { FORFAITS, type Locale, type NotificationEvent, type Reservation } from "@casbah/shared";
+import { formatHour as formatSlot, type Locale, type NotificationEvent, type Reservation } from "@casbah/shared";
+import { currentOffer } from "../../domain/restaurant.js";
 import { config } from "../../config.js";
 import type { EmailTicket } from "../../emails/reservation-email.js";
 
@@ -50,7 +51,7 @@ export function dateParts(date: string, locale: Locale, timezone = "Europe/Paris
 }
 
 export function formatHour(hour: number, locale: Locale): string {
-  return locale === "fr" ? `${hour}h00` : `${String(hour).padStart(2, "0")}:00`;
+  return formatSlot(hour, locale !== "fr");
 }
 
 export function adminUrl(reservationId?: string): string {
@@ -85,7 +86,7 @@ export function buildCustomMessage(r: Reservation, c: { subject: string; text: s
         ...parts,
         hour: formatHour(r.hour, "fr"),
         rows: [
-          { label: T.labelRitual, value: FORFAITS[r.forfait].nom },
+          { label: T.labelRitual, value: currentOffer(r.forfait).titre },
           { label: T.labelSpace, value: ESPACE_LABEL.fr[r.espace] },
           { label: T.labelGuests, value: String(r.persons) },
         ],
@@ -106,7 +107,7 @@ export function buildMessage(
   const locale: Locale = audience === "merchant" ? "fr" : r.customer.locale;
   const date = formatDate(r.date, locale);
   const hour = formatHour(r.hour, locale);
-  const forfait = FORFAITS[r.forfait].nom;
+  const forfait = currentOffer(r.forfait).titre;
   const espace = ESPACE_LABEL[locale][r.espace];
   const persons = String(r.persons);
   const name = r.customer.name;

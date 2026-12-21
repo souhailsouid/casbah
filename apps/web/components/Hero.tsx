@@ -2,13 +2,14 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { FORFAITS, MARQUEE } from "@/data/site";
+import { MARQUEE } from "@/data/site";
+import { euros } from "@/lib/format";
 import { Etoile4 } from "./Icons";
 
 export default function Hero() {
   const { t } = useI18n();
-  const { openResa } = useSite();
-  const evasion = FORFAITS.find((f) => f.id === "evasion")!;
+  const { openResa, forfaits } = useSite();
+  const evasion = forfaits.find((f) => f.id === "evasion")!;
 
   return (
     <>
@@ -57,7 +58,9 @@ export default function Hero() {
                 openResa(evasion.id);
               }}
             >
-              <span>{t("RÉSERVER LA FORMULE ÉVASION — 49 €")}</span>
+              <span>
+                {t("RÉSERVER LA FORMULE ÉVASION")} — {euros(evasion.prix)}
+              </span>
             </a>
             <a className="btn ghost" href="#bains" data-mag data-cur>
               <span>{t("DÉCOUVRIR LES BAINS")}</span>

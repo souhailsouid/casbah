@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { MONTANTS_CADEAU } from "@/data/site";
+import { montantsCadeau } from "@/data/site";
 import { euros } from "@/lib/format";
 import { Porte } from "./Icons";
 
 export default function Offrir() {
   const { t } = useI18n();
-  const { giftAmt, setGiftAmt, openDrawer } = useSite();
+  const { giftAmt, setGiftAmt, openDrawer, forfaits } = useSite();
   const [shown, setShown] = useState(giftAmt);
   const giftRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +77,7 @@ export default function Offrir() {
               {t("La carte cadeau La Casbah s'achète en trois clics et arrive immédiatement par e-mail — un hammam, un dîner, ou les deux.")}
             </p>
             <div className="chips" data-rv style={{ "--d": ".3s" } as React.CSSProperties}>
-              {MONTANTS_CADEAU.map((m) => (
+              {montantsCadeau(forfaits).map(({ montant: m }) => (
                 <button key={m} type="button" className={"chip" + (giftAmt === m ? " on" : "")} onClick={() => setGiftAmt(m)}>
                   {euros(m)}
                 </button>

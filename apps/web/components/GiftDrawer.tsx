@@ -3,14 +3,15 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { MONTANTS_CADEAU } from "@/data/site";
+import { montantsCadeau } from "@/data/site";
 import { euros } from "@/lib/format";
 import Drawer, { Field, Opt, PayMethods, Steps } from "./Drawer";
 import { Cadenas, PorteCoche } from "./Icons";
 
 export default function GiftDrawer() {
   const { t, b } = useI18n();
-  const { open, closeDrawer, giftAmt, setGiftAmt } = useSite();
+  const { open, closeDrawer, giftAmt, setGiftAmt, forfaits } = useSite();
+  const prixDe = (id: string) => forfaits.find((f) => f.id === id)!.prix;
   const isOpen = open === "gift";
 
   const [step, setStep] = useState(0);
@@ -91,11 +92,12 @@ export default function GiftDrawer() {
                 <em>{t("montant")}</em>&nbsp;?
               </div>
               <div className="r-opts">
-                {MONTANTS_CADEAU.map((m) => (
-                  <Opt key={m} sel={giftAmt === m} onClick={() => setGiftAmt(m)} nom={euros(m)} d={b.giftLbls[m]} />
-                ))}
+                {montantsCadeau(forfaits).map(({ montant: m, id, pourDeux }) => {
+                  const nom = forfaits.find((f) => f.id === id)!.titre;
+                  return <Opt key={m} sel={giftAmt === m} onClick={() => setGiftAmt(m)} nom={euros(m)} d={pourDeux ? b.pourDeux(nom) : nom} />;
+                })}
               </div>
-              <div className="r-hint">{t("Repères : 25 € l'entrée aux bains · 39 € le rituel avec gommage · 49 € le rituel + repas.")}</div>
+              <div className="r-hint">{b.reperes(prixDe("entree"), prixDe("rituel"), prixDe("evasion"))}</div>
             </div>
           )}
           {step === 1 && (

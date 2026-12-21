@@ -22,19 +22,23 @@ export type Bundle = {
   enCours: string;
   payerAcompte: (d: number) => string;
   payer: (a: number) => string;
-  resaDone: (nom: string, pers: number, j: string, dt: number, m: string, h: number, dep: number) => string;
+  resaDone: (nom: string, pers: number, j: string, dt: number, m: string, h: string, dep: number) => string;
   giftDone: (amt: number, pour: string, de: string) => string;
   giftDest: (p: string) => string;
   devisDone: (t: string, p: number, avecRepas: boolean) => string;
   espaces: [{ nom: string; d: string }, { nom: string; d: string }];
-  forfaitsD: [string, string, string];
   payNames: [string, string, string];
   payDs: [string, string, string];
   recap: { rituel: string; espace: string; date: string; personnes: string; acompte: string; reste: string; total: string; femmes: string; hommes: string };
   reste: (r: number, t: number) => string;
   hintJour: string;
   hintAff: string;
-  giftLbls: Record<number, string>;
+  /** « L'Évasion Complète pour deux » (carte cadeau). */
+  pourDeux: (nom: string) => string;
+  /** Repères de prix sous les montants de carte cadeau. */
+  reperes: (entree: number, rituel: number, evasion: number) => string;
+  /** Moment de la journée (demande de devis groupes). */
+  moments: string[];
   types: string[];
   repas: [string, string];
   /** Réservation réelle (API) */
@@ -43,7 +47,7 @@ export type Bundle = {
   optIn: string;
   emailLabel: string;
   depositNote: (dep: number) => string;
-  resaSent: (nom: string, j: string, dt: number, m: string, h: number, viaWhatsapp: boolean, viaEmail: boolean) => string;
+  resaSent: (nom: string, j: string, dt: number, m: string, h: string, viaWhatsapp: boolean, viaEmail: boolean) => string;
   errGeneric: string;
   errFull: string;
   errDuplicate: string;
@@ -69,7 +73,7 @@ const B: Record<Lang, Bundle> = {
     payerAcompte: (d) => "PAYER L'ACOMPTE — " + d + " €",
     payer: (a) => "PAYER — " + a + " €",
     resaDone: (nom, pers, j, dt, m, h, dep) =>
-      `${nom} · ${pers} pers. · ${j} ${dt} ${m} à ${h}h. Acompte de ${dep} € réglé (démo) — il sera déduit de votre note sur place. Confirmation par SMS dans quelques minutes.`,
+      `${nom} · ${pers} pers. · ${j} ${dt} ${m} à ${h}. Acompte de ${dep} € réglé (démo) — il sera déduit de votre note sur place. Confirmation par SMS dans quelques minutes.`,
     giftDone: (amt, pour, de) =>
       `La carte de ${amt} € pour ${pour}${de ? " (de la part de " + de + ")" : ""} vient d'être envoyée par e-mail (démo) — un PDF élégant, valable 12 mois, à imprimer ou à transférer.`,
     giftDest: (p) => (p ? "Pour " + p + " — envoyée immédiatement par e-mail" : "Envoyée immédiatement par e-mail"),
@@ -79,14 +83,15 @@ const B: Record<Lang, Bundle> = {
       { nom: "Espace Femmes", d: "mar 10h–22h · mer–lun 9h–14h30" },
       { nom: "Espace Hommes", d: "tous les jours 15h–22h · fermé le mardi" },
     ],
-    forfaitsD: ["Bains en accès libre · 2h", "Bains + gommage savon noir · 2h30", "Rituel + plat au restaurant · 3h"],
     payNames: ["Carte bancaire", "Apple Pay", "PayPal"],
     payDs: ["Visa · Mastercard · CB", "Paiement en un geste", "Compte PayPal"],
     recap: { rituel: "Rituel", espace: "Espace", date: "Date", personnes: "Personnes", acompte: "Acompte en ligne (déduit sur place)", reste: "Reste à régler sur place", total: "TOTAL", femmes: "Femmes", hommes: "Hommes" },
     reste: (r, t) => `Reste ${r} € à régler sur place — total ${t} €`,
     hintJour: "Choisissez d'abord un jour.",
     hintAff: "L'indicateur sous chaque heure estime l'affluence — venez sur les créneaux calmes pour une expérience plus sereine.",
-    giftLbls: { 39: "Le Rituel Signature", 49: "L'Évasion Complète", 75: "Évasion + soins", 100: "Évasion pour deux" },
+    pourDeux: (nom) => `${nom} pour deux`,
+    reperes: (e, r, v) => `Repères : ${e} € l'entrée aux bains · ${r} € le rituel avec gommage et massage · ${v} € le rituel + repas.`,
+    moments: ["En matinée", "Le midi", "L'après-midi", "En soirée"],
     types: ["EVJF", "Anniversaire", "Équipe & CSE", "Autre"],
     repas: ["Avec repas au restaurant", "Sans repas"],
     envoyer: "ENVOYER LA DEMANDE",
@@ -95,7 +100,7 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "E-MAIL (FACULTATIF)",
     depositNote: (dep) => `Acompte de ${dep} € réglé sur place, déduit de votre note.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} à ${h}h. Nous confirmons votre créneau sous 2 heures${em ? " par e-mail" : wa ? " par WhatsApp" : " par téléphone"}.`,
+      `${nom} · ${j} ${dt} ${m} à ${h}. Nous confirmons votre créneau sous 2 heures${em ? " par e-mail" : wa ? " par WhatsApp" : " par téléphone"}.`,
     errGeneric: "Envoi impossible pour le moment. Réessayez ou appelez-nous.",
     errFull: "Ce créneau vient de se remplir. Choisissez-en un autre.",
     errDuplicate: "Une demande existe déjà pour ce numéro sur ce créneau.",
@@ -128,7 +133,7 @@ const B: Record<Lang, Bundle> = {
     payerAcompte: (d) => "PAY THE DEPOSIT — €" + d,
     payer: (a) => "PAY — €" + a,
     resaDone: (nom, pers, j, dt, m, h, dep) =>
-      `${nom} · ${pers} people · ${j} ${dt} ${m} at ${h}:00. €${dep} deposit paid (demo) — it will be deducted from your bill on site. SMS confirmation in a few minutes.`,
+      `${nom} · ${pers} people · ${j} ${dt} ${m} at ${h}. €${dep} deposit paid (demo) — it will be deducted from your bill on site. SMS confirmation in a few minutes.`,
     giftDone: (amt, pour, de) =>
       `The €${amt} card for ${pour}${de ? " (from " + de + ")" : ""} has just been sent by e-mail (demo) — an elegant PDF, valid 12 months.`,
     giftDest: (p) => (p ? "For " + p + " — sent instantly by e-mail" : "Sent instantly by e-mail"),
@@ -138,14 +143,15 @@ const B: Record<Lang, Bundle> = {
       { nom: "Women's area", d: "Tue 10am–10pm · Wed–Mon 9am–2:30pm" },
       { nom: "Men's area", d: "every day 3pm–10pm · closed Tuesdays" },
     ],
-    forfaitsD: ["Free access to the baths · 2h", "Baths + black soap scrub · 2h30", "Ritual + a dish at the restaurant · 3h"],
     payNames: ["Bank card", "Apple Pay", "PayPal"],
     payDs: ["Visa · Mastercard", "One-tap payment", "PayPal account"],
     recap: { rituel: "Ritual", espace: "Area", date: "Date", personnes: "People", acompte: "Online deposit (deducted on site)", reste: "Balance due on site", total: "TOTAL", femmes: "Women", hommes: "Men" },
     reste: (r, t) => `€${r} left to pay on site — total €${t}`,
     hintJour: "Pick a day first.",
     hintAff: "The indicator under each hour estimates how busy it is — pick quiet slots for a more serene experience.",
-    giftLbls: { 39: "Le Rituel Signature", 49: "L'Évasion Complète", 75: "Escape + treatments", 100: "Escape for two" },
+    pourDeux: (nom) => `${nom} for two`,
+    reperes: (e, r, v) => `As a guide: €${e} baths entry · €${r} ritual with scrub and massage · €${v} ritual + meal.`,
+    moments: ["Morning", "Lunchtime", "Afternoon", "Evening"],
     types: ["Hen party", "Birthday", "Team & Corporate", "Other"],
     repas: ["With a meal at the restaurant", "Without meal"],
     envoyer: "SEND REQUEST",
@@ -154,7 +160,7 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "E-MAIL (OPTIONAL)",
     depositNote: (dep) => `€${dep} deposit paid on site, deducted from your bill.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} at ${h}:00. We will confirm your slot within 2 hours${em ? " by e-mail" : wa ? " on WhatsApp" : " by phone"}.`,
+      `${nom} · ${j} ${dt} ${m} at ${h}. We will confirm your slot within 2 hours${em ? " by e-mail" : wa ? " on WhatsApp" : " by phone"}.`,
     errGeneric: "We could not send your request. Try again or call us.",
     errFull: "This slot just filled up. Please pick another one.",
     errDuplicate: "A request already exists for this number on this slot.",
@@ -187,7 +193,7 @@ const B: Record<Lang, Bundle> = {
     payerAcompte: (d) => "ادفع العربون — " + d + " €",
     payer: (a) => "ادفع — " + a + " €",
     resaDone: (nom, pers, j, dt, m, h, dep) =>
-      `${nom} · ${pers} أشخاص · ${j} ${dt} ${m} الساعة ${h}:00. تم دفع عربون ${dep} € (تجريبي) — سيُخصم من فاتورتك في المكان. تأكيد عبر رسالة نصية خلال دقائق.`,
+      `${nom} · ${pers} أشخاص · ${j} ${dt} ${m} الساعة ${h}. تم دفع عربون ${dep} € (تجريبي) — سيُخصم من فاتورتك في المكان. تأكيد عبر رسالة نصية خلال دقائق.`,
     giftDone: (amt, pour, de) =>
       `بطاقة ${amt} € لـ ${pour}${de ? " (من طرف " + de + ")" : ""} أُرسلت للتو بالبريد الإلكتروني (تجريبي) — PDF أنيق صالح 12 شهرًا.`,
     giftDest: (p) => (p ? "لـ " + p + " — تُرسل فورًا بالبريد الإلكتروني" : "تُرسل فورًا بالبريد الإلكتروني"),
@@ -197,14 +203,15 @@ const B: Record<Lang, Bundle> = {
       { nom: "قسم النساء", d: "الثلاثاء 10–22 · الأربعاء–الاثنين 9–14:30" },
       { nom: "قسم الرجال", d: "يوميًا 15–22 · مغلق الثلاثاء" },
     ],
-    forfaitsD: ["دخول حر إلى الحمّامات · ساعتان", "الحمّامات + تقشير بالصابون الأسود · ساعتان ونصف", "الطقس + طبق في المطعم · 3 ساعات"],
     payNames: ["بطاقة بنكية", "Apple Pay", "PayPal"],
     payDs: ["Visa · Mastercard", "دفع بلمسة واحدة", "حساب PayPal"],
     recap: { rituel: "الطقس", espace: "القسم", date: "التاريخ", personnes: "الأشخاص", acompte: "العربون عبر الإنترنت (يُخصم في المكان)", reste: "المتبقي يُدفع في المكان", total: "المجموع", femmes: "النساء", hommes: "الرجال" },
     reste: (r, t) => `يتبقى ${r} € تُدفع في المكان — المجموع ${t} €`,
     hintJour: "اختر يومًا أولًا.",
     hintAff: "المؤشر تحت كل ساعة يقدّر الازدحام — اختر الأوقات الهادئة لتجربة أكثر سكينة.",
-    giftLbls: { 39: "Le Rituel Signature", 49: "L'Évasion Complète", 75: "استرخاء + عنايات", 100: "استرخاء لشخصين" },
+    pourDeux: (nom) => `${nom} لشخصين`,
+    reperes: (e, r, v) => `للاسترشاد: ${e} € دخول الحمّامات · ${r} € الطقس مع التقشير والتدليك · ${v} € الطقس + وجبة.`,
+    moments: ["صباحًا", "وقت الغداء", "بعد الظهر", "مساءً"],
     types: ["حفلة عزوبية", "عيد ميلاد", "فريق عمل وشركات", "أخرى"],
     repas: ["مع وجبة في المطعم", "بدون وجبة"],
     envoyer: "إرسال الطلب",
@@ -213,7 +220,7 @@ const B: Record<Lang, Bundle> = {
     emailLabel: "البريد الإلكتروني (اختياري)",
     depositNote: (dep) => `عربون ${dep} € يُدفع في المكان ويُخصم من فاتورتك.`,
     resaSent: (nom, j, dt, m, h, wa, em) =>
-      `${nom} · ${j} ${dt} ${m} الساعة ${h}:00. سنؤكد موعدك خلال ساعتين${em ? " بالبريد الإلكتروني" : wa ? " عبر واتساب" : " هاتفيًا"}.`,
+      `${nom} · ${j} ${dt} ${m} الساعة ${h}. سنؤكد موعدك خلال ساعتين${em ? " بالبريد الإلكتروني" : wa ? " عبر واتساب" : " هاتفيًا"}.`,
     errGeneric: "تعذّر الإرسال حاليًا. حاول مجددًا أو اتصل بنا.",
     errFull: "امتلأ هذا الموعد للتو. اختر موعدًا آخر.",
     errDuplicate: "يوجد طلب سابق بهذا الرقم على هذا الموعد.",

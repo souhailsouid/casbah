@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { CONTACT } from "@/data/site";
+import { CONTACT, INSTAGRAM_URL } from "@/data/site";
 import { Losange } from "./Icons";
 
 export default function Footer() {
@@ -68,7 +68,7 @@ export default function Footer() {
           </div>
           <div className="foot-col">
             <span className="l">{t("SUIVEZ-NOUS")}</span>
-            <a href="#hero" data-cur>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-cur>
               Instagram
             </a>
             <a href="#hero" data-cur>

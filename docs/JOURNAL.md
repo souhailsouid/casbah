@@ -2,6 +2,20 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 21 décembre 2026 — Offres modifiables, créneaux à la minute, devis daté
+
+Demande du client : fond noir partout, les 3 offres de l'accueil modifiables par le marchand, nouveaux prix, horaires à la demi-heure, vraie date dans le devis groupes, lien Instagram.
+
+- **Fond** : le passage au vert sur le chapitre « La Table » est retiré (`Effects.tsx`, `globals.css`) ; la page reste noire.
+- **Offres** : titre, description, prix, durée affichée et 2 à 4 caractéristiques se règlent dans Réglages (`restaurants/la-casbah.offers`). Valeurs par défaut dans `packages/shared` (`DEFAULT_OFFERS`) : 29 €, 65 €, 80 €. Lecture publique par `GET /offers` ; le site garde les valeurs par défaut si l'API ne répond pas. Le prix réglé sert au total des réservations, au bouton du haut de page, aux cartes cadeaux (prix des 3 offres + évasion pour deux) et aux e-mails. Cartes de même hauteur quel que soit le nombre de lignes (`grid-auto-rows: 1fr`).
+- **Horaires** : premier et dernier créneau au quart d'heure (deux listes : heure, minutes). Un créneau par heure à partir du premier, et le dernier créneau réglé est toujours proposé (15 h → 20 h 30 donne 15 h, …, 20 h, 20 h 30). `hour` devient une heure décimale (20.5) ; clé du compteur inchangée pour les heures rondes (`slotKey`), `formatHour` partout (site, admin, e-mails, .ics).
+- **Devis groupes** : champ date natif (pas de date passée) et choix du moment (en matinée, le midi, l'après-midi, en soirée). Seul « en soirée » existait déjà (dans l'ancien exemple du champ) ; les trois autres sont nouveaux, à valider avec le client. Le devis reste une démo (rien n'est envoyé).
+- **Instagram** : `https://www.instagram.com/lacasbah_hammam` (`INSTAGRAM_URL`, `data/site.ts`). Le lien Facebook n'est pas encore fourni.
+- **Mobile** : la page s'élargissait au-delà de l'écran (carte du restaurant, montants de carte cadeau, bandeau sous la carte) ; corrigé.
+- **Vérifié** en local (émulateurs) : défilement complet en 375 px et 1280 px, cartes alignées avec 2, 3 et 4 lignes, offre modifiée dans l'admin et visible sur l'accueil, dernier créneau à 20 h 30 proposé puis réservé (compteur, total au prix réglé, e-mail « 20h30 »), 19 h 30 refusé. Tests : 26 (shared) + 4 (API).
+- **À savoir** : le site part en ligne à chaque push ; l'API demande `scripts/deploy-vps.sh deploy`. Tant que l'API n'est pas mise à jour, le site affiche les nouveaux prix par défaut, mais l'admin ne peut pas enregistrer les offres (message affiché) et les totaux des nouvelles réservations restent calculés aux anciens prix.
+- **Non vérifié** : durées affichées (2H, 2H30, 3H) reprises telles quelles ; traductions anglaise et arabe des nouvelles lignes non relues par un locuteur.
+
 ## 15 décembre 2026 — Carte de fidélité
 
 Demande : une carte de fidélité comme celle des barbiers vue sur Instagram (tampons, rappel des clients absents, parrainage), adaptée au hammam. Choix validés : le **personnel** tamponne (pas le client seul), récompense et seuil **réglés par Mohamed**, carte en **page web** (pas de Wallet Apple/Google), les trois volets dans la première version.

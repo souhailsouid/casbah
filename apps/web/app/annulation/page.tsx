@@ -1,5 +1,6 @@
 "use client";
 
+import { formatHour } from "@casbah/shared";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ApiError, cancelReservation, getCancelInfo, type CancelInfo } from "@/lib/api";
@@ -10,7 +11,7 @@ const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", 
 function label(date: string, hour: number) {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   const dt = new Date(y, m - 1, d);
-  return `${JOURS[dt.getDay()]} ${d} ${MOIS[m - 1]} à ${hour}h00`;
+  return `${JOURS[dt.getDay()]} ${d} ${MOIS[m - 1]} à ${formatHour(hour)}`;
 }
 
 function Annulation() {

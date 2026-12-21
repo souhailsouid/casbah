@@ -64,9 +64,12 @@ export function verifyResendSignature(
 export function buildIcs(params: { uid: string; date: string; hour: number; durationMin: number; title: string; location: string; description: string }): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const [y, m, d] = params.date.split("-").map(Number) as [number, number, number];
-  const start = `${y}${pad(m)}${pad(d)}T${pad(params.hour)}0000`;
-  const endH = params.hour + Math.floor(params.durationMin / 60);
-  const endM = params.durationMin % 60;
+  // Heure décimale (20.5 = 20h30) → minutes depuis minuit.
+  const startMin = Math.round(params.hour * 60);
+  const start = `${y}${pad(m)}${pad(d)}T${pad(Math.floor(startMin / 60))}${pad(startMin % 60)}00`;
+  const endMin = startMin + params.durationMin;
+  const endH = Math.floor(endMin / 60);
+  const endM = endMin % 60;
   const end = `${y}${pad(m)}${pad(d)}T${pad(endH)}${pad(endM)}00`;
   const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
   return [

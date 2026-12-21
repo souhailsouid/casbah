@@ -4,8 +4,6 @@
   --noir: #130D07;
   --brun: #1E1409;
   --brun-2: #2B1E0F;
-  --vert: #0E211A;
-  --vert-2: #163020;
   --or: #C9A45C;
   --or-2: #E7CB85;
   --or-dim: rgba(201, 164, 92, .32);
@@ -28,7 +26,6 @@ body {
   transition: background 1.4s var(--ease);
   -webkit-font-smoothing: antialiased;
 }
-body.mode-vert { background: var(--vert); }
 
 ::selection { background: var(--or); color: var(--noir); }
 
@@ -279,7 +276,8 @@ h2 em { font-style: italic; color: var(--or); }
   .temp .d { text-align: right; }
 }
 
-.forfaits { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+/* Cartes de même hauteur quel que soit le nombre de caractéristiques (2 à 4), en colonnes comme empilées. */
+.forfaits { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-auto-rows: 1fr; gap: 22px; }
 .forfait {
   position: relative;
   background: linear-gradient(170deg, var(--brun-2), var(--brun));
@@ -294,8 +292,11 @@ h2 em { font-style: italic; color: var(--or); }
 }
 .forfait:hover { transform: translateY(-8px); border-color: var(--or); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
 .forfait .num { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 20px; color: var(--or-dim); }
-.forfait h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 30px; color: var(--sable); line-height: 1.15; }
+.forfait h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 30px; color: var(--sable); line-height: 1.15; max-width: 6.6em; min-height: 2.3em; text-wrap: balance; overflow-wrap: anywhere; }
 .forfait p { font-size: 14.5px; color: var(--creme-2); }
+.forfait .desc { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 17.5px; line-height: 1.3; color: var(--or-2); min-height: 2.6em; margin-top: -6px; text-wrap: balance; }
+.forfait li { overflow-wrap: anywhere; }
+.forfait .duree { white-space: nowrap; }
 .forfait ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
 .forfait li { display: flex; align-items: baseline; gap: 12px; font-size: 14px; color: var(--creme); }
 .forfait li::before { content: ""; width: 14px; height: 1px; background: var(--or); flex-shrink: 0; transform: translateY(-4px); }
@@ -327,6 +328,8 @@ h2 em { font-style: italic; color: var(--or); }
 
 /* ---------- table ---------- */
 #table .grid { display: grid; grid-template-columns: 1fr; gap: 64px; align-items: start; }
+/* Sans cela, un texte long de la carte élargit la colonne au-delà de l'écran du téléphone (toute la page s'élargit). */
+#table .grid > * { min-width: 0; }
 @media (min-width: 960px) { #table .grid { grid-template-columns: 1.05fr .95fr; gap: 90px; } }
 .formule {
   background: var(--sable);
@@ -356,11 +359,13 @@ h2 em { font-style: italic; color: var(--or); }
 .plat .dots { flex-grow: 1; border-bottom: 1px dotted rgba(201,164,92,.35); transform: translateY(-6px); }
 .plat .px { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; color: var(--or); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .carte .foot { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+@media (max-width: 640px) { .carte .foot { flex-wrap: wrap; justify-content: center; } .carte .foot .rule { display: none; } }
 .carte .foot .rule { flex-grow: 1; height: 1px; background: rgba(201,164,92,.2); }
 .carte .foot span { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .26em; color: var(--creme-2); white-space: nowrap; }
 
 /* ---------- offrir ---------- */
 #offrir .grid { display: grid; grid-template-columns: 1fr; gap: 64px; align-items: center; }
+#offrir .grid > * { min-width: 0; }
 @media (min-width: 960px) { #offrir .grid { grid-template-columns: .9fr 1.1fr; gap: 90px; } }
 .gift-wrap { perspective: 1200px; display: flex; justify-content: center; }
 .gift {
@@ -387,7 +392,7 @@ h2 em { font-style: italic; color: var(--or); }
 .gift .amount .val { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: 74px; color: var(--or-2); line-height: 1; font-variant-numeric: tabular-nums; }
 .gift .amount span { font-size: 12px; letter-spacing: .2em; color: var(--creme-2); }
 .gift .bottom { display: flex; align-items: flex-end; justify-content: space-between; font-size: 10.5px; letter-spacing: .22em; color: var(--creme-2); }
-.chips { display: flex; gap: 12px; margin: 26px 0 30px; }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 30px; }
 .chip {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 22px;
@@ -570,6 +575,9 @@ footer { border-top: 1px solid rgba(201,164,92,.18); padding: 80px 0 40px; overf
 }
 .r-field input:focus { border-bottom-color: var(--or); }
 .r-field input::placeholder { color: rgba(241,232,212,.3); }
+.r-field input[type="date"] { color-scheme: dark; min-height: 44px; width: 100%; -webkit-appearance: none; appearance: none; }
+.r-field input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .75; }
+.r-sub { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .26em; color: var(--or); margin-bottom: -6px; }
 .r-recap { display: flex; flex-direction: column; }
 .r-recap .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid rgba(201,164,92,.15); font-size: 14.5px; }
 .r-recap .row span { color: var(--creme-2); }

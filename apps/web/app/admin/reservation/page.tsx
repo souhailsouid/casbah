@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FORFAITS, STATUS_LABELS_FR, type NotificationLog, type Reservation } from "@casbah/shared";
+import { FORFAITS, STATUS_LABELS_FR, type NotificationLog, type Reservation, formatHour } from "@casbah/shared";
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { StatusBadge, dateLabel } from "@/components/admin/ReservationRow";
@@ -70,7 +70,7 @@ function Detail() {
         </Link>
       </p>
       <h1>
-        {r.customer.name} <em>· {l.dow} {l.day} {l.month}, {r.hour}h00</em>
+        {r.customer.name} <em>· {l.dow} {l.day} {l.month}, {formatHour(r.hour)}</em>
       </h1>
       <div className="adm-grid">
         <div className="adm-card">
@@ -194,7 +194,7 @@ function Detail() {
             </>
           )
         }
-        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${r.hour}h00 · ${r.persons} pers.`}
+        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${formatHour(r.hour)} · ${r.persons} pers.`}
         body={
           ask === "no_show"
             ? "La réservation passe dans l'historique comme « non venue ». Aucun message n'est envoyé au client."
@@ -229,7 +229,7 @@ function Detail() {
             </>
           )
         }
-        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${r.hour}h00 · ${r.persons} pers.`}
+        summary={`${r.customer.name} · ${l.dow} ${l.day} ${l.month} à ${formatHour(r.hour)} · ${r.persons} pers.`}
         presets={dialog === "cancel" ? CANCEL_PRESETS : DECLINE_PRESETS}
         note={dialog === "cancel" ? "Le client est prévenu et la place est libérée." : "Le motif est enregistré et transmis au client."}
         confirmLabel={dialog === "cancel" ? "ANNULER LA RÉSERVATION" : "REFUSER LA DEMANDE"}

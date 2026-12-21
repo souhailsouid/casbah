@@ -71,10 +71,6 @@
   "The only hammam in the Paris region where the ritual ends around a tagine. Steam, black soap, mint tea — and our restaurant's menu.",
   "الحمّام الوحيد في منطقة باريس حيث تنتهي الطقوس حول طاجن. بخار، صابون أسود، شاي بالنعناع — وقائمة مطعمنا."
  ],
- "RÉSERVER LA FORMULE ÉVASION — 49 €": [
-  "BOOK THE ESCAPE PACKAGE — €49",
-  "احجز صيغة الاسترخاء — 49 €"
- ],
  "DÉCOUVRIR LES BAINS": [
   "DISCOVER THE BATHS",
   "اكتشف الحمّامات"
@@ -551,10 +547,6 @@
   "amount",
   "المبلغ"
  ],
- "Repères : 25 € l'entrée aux bains · 39 € le rituel avec gommage · 49 € le rituel + repas.": [
-  "As a guide: €25 baths entry · €39 ritual with scrub · €49 ritual + meal.",
-  "للاسترشاد: 25 € دخول الحمّامات · 39 € الطقس مع التقشير · 49 € الطقس + وجبة."
- ],
  "Pour ": [
   "For ",
   "لمن "
@@ -626,10 +618,6 @@
  "TÉLÉPHONE OU E-MAIL": [
   "PHONE OR E-MAIL",
   "الهاتف أو البريد الإلكتروني"
- ],
- "ex. samedi 19 septembre, en soirée": [
-  "e.g. Saturday 19 September, evening",
-  "مثال: السبت 19 سبتمبر، مساءً"
  ],
  "Prénom Nom — Société": [
   "First Last — Company",
@@ -954,5 +942,41 @@
  "Langue / Language": [
   "Language",
   "اللغة"
+ ],
+ "RÉSERVER LA FORMULE ÉVASION": [
+  "BOOK THE ESCAPE PACKAGE — €49",
+  "احجز صيغة الاسترخاء"
+ ],
+ "Accès 2 heures": [
+  "2 hours' access",
+  "دخول لمدة ساعتين"
+ ],
+ "Gommage au gant kessa": [
+  "Kessa glove scrub",
+  "تقشير بقفاز الكسّة"
+ ],
+ "20 min de massage": [
+  "20-minute massage",
+  "تدليك لمدة 20 دقيقة"
+ ],
+ "Formule au restaurant": [
+  "Set menu at the restaurant",
+  "صيغة وجبة في المطعم"
+ ],
+ "Les bains en accès libre": [
+  "Free access to the baths",
+  "دخول حر إلى الحمّامات"
+ ],
+ "Les bains, le gommage et le massage": [
+  "Baths, scrub and massage",
+  "الحمّامات والتقشير والتدليك"
+ ],
+ "Le rituel, puis la table": [
+  "The ritual, then the table",
+  "الطقس ثم المائدة"
+ ],
+ "MOMENT DE LA JOURNÉE": [
+  "TIME OF DAY",
+  "وقت اليوم"
  ]
 }

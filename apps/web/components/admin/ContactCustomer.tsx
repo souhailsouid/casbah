@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FORFAITS, type Reservation } from "@casbah/shared";
+import { FORFAITS, type Reservation, formatHour } from "@casbah/shared";
 import { dateLabel } from "./ReservationRow";
 import ConfirmDialog from "./ConfirmDialog";
 import { useToast } from "./AdminShell";
@@ -33,7 +33,7 @@ function lastReason(r: Reservation): string | undefined {
 function buildText(id: TemplateId, r: Reservation): string {
   const prenom = r.customer.name.trim().split(/\s+/)[0] ?? r.customer.name;
   const l = dateLabel(r.date);
-  const quand = `${l.dow} ${l.day} ${l.month} à ${r.hour}h00`;
+  const quand = `${l.dow} ${l.day} ${l.month} à ${formatHour(r.hour)}`;
   const motif = lastReason(r);
   const signature = "\n\nL'équipe de La Casbah\nhttps://la-casbah.eu";
   switch (id) {
@@ -57,7 +57,7 @@ const SUBJECTS: Record<TemplateId, string> = {
 
 function buildSubject(id: TemplateId, r: Reservation): string {
   const l = dateLabel(r.date);
-  return `${SUBJECTS[id]} — ${l.dow} ${l.day} ${l.month} à ${r.hour}h00`;
+  return `${SUBJECTS[id]} — ${l.dow} ${l.day} ${l.month} à ${formatHour(r.hour)}`;
 }
 
 /**

@@ -10,7 +10,8 @@ export const createReservationSchema = z.object({
   espace: z.enum(["femmes", "hommes"]),
   persons: z.number().int().min(1).max(7),
   date: z.string().regex(DATE_RE),
-  hour: z.number().int().min(0).max(23),
+  /** Heure décimale au quart d'heure : 15 = 15h00, 20.5 = 20h30. */
+  hour: z.number().min(0).max(23.75).multipleOf(0.25),
   customer: z.object({
     name: z.string().trim().min(2).max(80),
     phone: z.string().trim().regex(E164_RE, "Téléphone au format international attendu (+33…)"),
@@ -49,8 +50,8 @@ export const listReservationsQuerySchema = z.object({
 });
 
 const hoursSchema = z.object({
-  default: z.tuple([z.number().min(0).max(23.5), z.number().min(0).max(23.5)]),
-  byDay: z.record(z.string(), z.tuple([z.number(), z.number()])).default({}),
+  default: z.tuple([z.number().min(0).max(23.75), z.number().min(0).max(23.75)]),
+  byDay: z.record(z.string(), z.tuple([z.number().min(0).max(23.75), z.number().min(0).max(23.75)])).default({}),
   closedDays: z.array(z.number().int().min(0).max(6)).optional(),
 });
 
@@ -65,12 +66,28 @@ export const settingsSchema = z.object({
   closedDates: z.array(z.string().regex(DATE_RE)).default([]),
 });
 
+export const offerSchema = z.object({
+  id: z.enum(["entree", "rituel", "evasion"]),
+  titre: z.string().trim().min(2).max(60),
+  description: z.string().trim().max(90),
+  prix: z.number().int().min(0).max(999),
+  duree: z.string().trim().max(12),
+  inclus: z.array(z.string().trim().min(1).max(80)).min(2).max(4),
+});
+
+/** Les 3 offres, une par identifiant. */
+export const offersSchema = z
+  .array(offerSchema)
+  .length(3)
+  .refine((list) => new Set(list.map((o) => o.id)).size === 3, "Une offre par identifiant attendue");
+
 export const restaurantUpdateSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   phone: z.string().trim().regex(E164_RE).optional(),
   notifyEmail: z.string().trim().email().optional(),
   notifyWhatsapp: z.string().trim().regex(E164_RE).optional().or(z.literal("")),
   settings: settingsSchema.optional(),
+  offers: offersSchema.optional(),
   loyalty: loyaltySettingsSchema.optional(),
 });
 

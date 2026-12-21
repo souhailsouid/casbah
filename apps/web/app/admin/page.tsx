@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
-import { COLLECTIONS, RESTAURANT_ID, type Reservation } from "@casbah/shared";
+import { COLLECTIONS, RESTAURANT_ID, type Reservation, formatHour } from "@casbah/shared";
 import { getFirebaseDb } from "@/lib/firebase-client";
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
@@ -121,7 +121,7 @@ export default function InboxPage() {
             Confirmer la <em>réservation</em>
           </>
         }
-        summary={confirming && cl ? `${confirming.customer.name} · ${cl.dow} ${cl.day} ${cl.month} à ${confirming.hour}h00 · ${confirming.persons} pers.` : ""}
+        summary={confirming && cl ? `${confirming.customer.name} · ${cl.dow} ${cl.day} ${cl.month} à ${formatHour(confirming.hour)} · ${confirming.persons} pers.` : ""}
         body={confirming?.customer.email ? `Le client reçoit aussitôt l'e-mail de confirmation à ${confirming.customer.email}.` : "Ce client n'a pas laissé d'e-mail : pensez à le prévenir par téléphone ou WhatsApp."}
         confirmLabel="CONFIRMER ET PRÉVENIR"
         busy={confirming !== null && busyId === confirming.id}
@@ -136,7 +136,7 @@ export default function InboxPage() {
             Refuser la <em>demande</em>
           </>
         }
-        summary={declining && dl ? `${declining.customer.name} · ${dl.dow} ${dl.day} ${dl.month} à ${declining.hour}h00 · ${declining.persons} pers.` : ""}
+        summary={declining && dl ? `${declining.customer.name} · ${dl.dow} ${dl.day} ${dl.month} à ${formatHour(declining.hour)} · ${declining.persons} pers.` : ""}
         presets={DECLINE_PRESETS}
         note="Le motif est enregistré et transmis au client."
         confirmLabel="REFUSER LA DEMANDE"

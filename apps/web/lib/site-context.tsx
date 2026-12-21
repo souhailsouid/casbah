@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ForfaitId } from "@/data/site";
+import { FORFAITS_PAR_DEFAUT, montantsCadeau, toForfaits, type Forfait, type ForfaitId } from "@/data/site";
+import { fetchOffers, isApiConfigured } from "@/lib/api";
 
 export type DrawerId = "resa" | "gift" | "devis" | "carte";
 
@@ -17,6 +18,8 @@ type Ctx = {
   setGiftAmt: (n: number) => void;
   lightbox: boolean;
   setLightbox: (v: boolean) => void;
+  /** Les 3 offres (valeurs par défaut, puis celles réglées par le marchand une fois chargées). */
+  forfaits: Forfait[];
 };
 
 const SiteContext = createContext<Ctx | null>(null);
@@ -24,7 +27,8 @@ const SiteContext = createContext<Ctx | null>(null);
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<DrawerId | null>(null);
   const [forfait, setForfait] = useState<ForfaitId | null>(null);
-  const [giftAmt, setGiftAmt] = useState(49);
+  const [forfaits, setForfaits] = useState<Forfait[]>(FORFAITS_PAR_DEFAUT);
+  const [giftAmt, setGiftAmt] = useState(() => FORFAITS_PAR_DEFAUT.find((f) => f.id === "evasion")!.prix);
   const [lightbox, setLightbox] = useState(false);
 
   const openDrawer = useCallback((id: DrawerId) => setOpen(id), []);
@@ -32,6 +36,24 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const openResa = useCallback((f?: ForfaitId | null) => {
     if (f) setForfait(f);
     setOpen("resa");
+  }, []);
+
+  // Offres réglées par le marchand. En cas d'échec (API absente ou ancienne), on garde les valeurs par défaut.
+  useEffect(() => {
+    if (!isApiConfigured()) return;
+    let cancelled = false;
+    fetchOffers()
+      .then((res) => {
+        if (cancelled || !Array.isArray(res.offers)) return;
+        const next = toForfaits(res.offers);
+        setForfaits(next);
+        // Le montant de carte cadeau présélectionné suit le prix de l'évasion.
+        setGiftAmt((cur) => (montantsCadeau(next).some((m) => m.montant === cur) ? cur : next.find((f) => f.id === "evasion")!.prix));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Bloque le défilement de la page quand un tiroir est ouvert.
@@ -54,8 +76,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, [lightbox]);
 
   const value = useMemo<Ctx>(
-    () => ({ open, openDrawer, closeDrawer, forfait, openResa, giftAmt, setGiftAmt, lightbox, setLightbox }),
-    [open, openDrawer, closeDrawer, forfait, openResa, giftAmt, lightbox],
+    () => ({ open, openDrawer, closeDrawer, forfait, openResa, giftAmt, setGiftAmt, lightbox, setLightbox, forfaits }),
+    [open, openDrawer, closeDrawer, forfait, openResa, giftAmt, lightbox, forfaits],
   );
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
 }

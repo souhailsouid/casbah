@@ -3,47 +3,35 @@
  * Les prix des bains, horaires et avis sont ceux de la maquette : à valider avec l'établissement.
  */
 
-export type ForfaitId = "entree" | "rituel" | "evasion";
+import { DEFAULT_OFFERS, resolveOffers, type ForfaitId, type Offer } from "@casbah/shared";
 
-export const FORFAITS: {
-  id: ForfaitId;
-  num: string;
-  nom: string;
-  titre: [string, string];
-  prix: number;
-  duree: string;
-  inclus: string[];
-  star?: boolean;
-}[] = [
-  {
-    id: "entree",
-    num: "N° I",
-    nom: "L'Entrée aux Bains",
-    titre: ["L'Entrée", "aux Bains"],
-    prix: 25,
-    duree: "2H",
-    inclus: ["Hammam, sauna & bain froid", "Accès libre 2 heures", "Thé à la menthe offert"],
-  },
-  {
-    id: "rituel",
-    num: "N° II",
-    nom: "Le Rituel Signature",
-    titre: ["Le Rituel", "Signature"],
-    prix: 39,
-    duree: "2H30",
-    inclus: ["Les Bains au complet", "Gommage au savon noir", "Gant kessa traditionnel"],
-    star: true,
-  },
-  {
-    id: "evasion",
-    num: "N° III",
-    nom: "L'Évasion Complète",
-    titre: ["L'Évasion", "Complète"],
-    prix: 49,
-    duree: "3H",
-    inclus: ["Le Rituel Signature", "Plat au choix au restaurant", "Thé & pâtisserie orientale"],
-  },
-];
+export type { ForfaitId };
+
+/** Offre + éléments de présentation fixes (numéro, mise en avant). */
+export type Forfait = Offer & { num: string; star?: boolean };
+
+const PRESENTATION: Record<ForfaitId, { num: string; star?: boolean }> = {
+  entree: { num: "N° I" },
+  rituel: { num: "N° II", star: true },
+  evasion: { num: "N° III" },
+};
+
+/**
+ * Les 3 offres de la page d'accueil. Titre, description, prix et caractéristiques se règlent dans
+ * l'interface marchand (Réglages) ; les valeurs par défaut sont dans packages/shared (DEFAULT_OFFERS).
+ */
+export function toForfaits(offers?: Offer[] | null): Forfait[] {
+  return resolveOffers(offers).map((o) => ({ ...o, ...PRESENTATION[o.id] }));
+}
+
+export const FORFAITS_PAR_DEFAUT: Forfait[] = toForfaits(DEFAULT_OFFERS);
+
+/** Montants de carte cadeau : le prix de chaque offre, puis l'évasion pour deux. */
+export function montantsCadeau(forfaits: Forfait[]): { montant: number; id: ForfaitId; pourDeux?: boolean }[] {
+  const evasion = forfaits.find((f) => f.id === "evasion")!;
+  const list = [...forfaits.map((f) => ({ montant: f.prix, id: f.id })), { montant: evasion.prix * 2, id: evasion.id, pourDeux: true }];
+  return list.filter((x, i) => list.findIndex((y) => y.montant === x.montant) === i);
+}
 
 export const TEMPERATURES = [
   { valeur: 50, label: "HAMMAM", detail: "Chaleur humide · 90 % d'humidité" },
@@ -60,7 +48,6 @@ export const MARQUEE = [
   "THÉ À LA MENTHE",
 ];
 
-export const MONTANTS_CADEAU = [39, 49, 75, 100];
 export const ACOMPTE_PAR_PERSONNE = 10;
 
 export const AVIS = [
@@ -68,6 +55,8 @@ export const AVIS = [
   { texte: "« Propre, chaleureux, une vraie parenthèse à vingt minutes de chez moi. »", auteur: "— KARIM · AVIS GOOGLE" },
   { texte: "« On est venues à huit pour un EVJF — hammam privatisé et la table d'à côté. Parfait. »", auteur: "— LINA · AVIS GOOGLE" },
 ];
+
+export const INSTAGRAM_URL = "https://www.instagram.com/lacasbah_hammam";
 
 export const CONTACT = {
   adresse: "[ADRESSE]",

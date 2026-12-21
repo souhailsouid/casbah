@@ -5,8 +5,8 @@ import type { AvailabilityDay } from "@casbah/shared";
 import { normalizePhone } from "@casbah/shared";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { ACOMPTE_PAR_PERSONNE, FORFAITS, type ForfaitId } from "@/data/site";
-import { euros } from "@/lib/format";
+import { ACOMPTE_PAR_PERSONNE, type ForfaitId } from "@/data/site";
+import { euros, heure } from "@/lib/format";
 import { ApiError, createReservation, fetchAvailability, isApiConfigured } from "@/lib/api";
 import Drawer, { Field, Opt, Steps } from "./Drawer";
 import { PorteCoche } from "./Icons";
@@ -46,7 +46,7 @@ function parseDate(date: string): Date {
 
 export default function ResaDrawer() {
   const { t, b, lang } = useI18n();
-  const { open, closeDrawer, forfait: preset } = useSite();
+  const { open, closeDrawer, forfait: preset, forfaits } = useSite();
   const isOpen = open === "resa";
   const live = isApiConfigured();
 
@@ -91,7 +91,7 @@ export default function ResaDrawer() {
     };
   }, [espace, live]);
 
-  const f = FORFAITS.find((x) => x.id === forfait);
+  const f = forfaits.find((x) => x.id === forfait);
   const depot = ACOMPTE_PAR_PERSONNE * pers;
   const total = (f?.prix ?? 0) * pers;
   const d = day !== null ? days[day] : null;
@@ -187,7 +187,7 @@ export default function ResaDrawer() {
     }
   };
 
-  const doneTxt = f && dDate && slot !== null ? b.resaSent(f.nom, b.jours[dDate.getDay()]!, dDate.getDate(), b.mois[dDate.getMonth()]!, slot, optIn, !!email.trim()) : "";
+  const doneTxt = f && dDate && slot !== null ? b.resaSent(f.titre, b.jours[dDate.getDay()]!, dDate.getDate(), b.mois[dDate.getMonth()]!, heure(slot, lang), optIn, !!email.trim()) : "";
 
   return (
     <Drawer
@@ -229,8 +229,15 @@ export default function ResaDrawer() {
                 <em>{t("rituel")}</em>&nbsp;?
               </div>
               <div className="r-opts">
-                {FORFAITS.map((x, i) => (
-                  <Opt key={x.id} sel={forfait === x.id} onClick={() => setForfait(x.id)} nom={x.nom} d={b.forfaitsD[i]} p={euros(x.prix)} />
+                {forfaits.map((x) => (
+                  <Opt
+                    key={x.id}
+                    sel={forfait === x.id}
+                    onClick={() => setForfait(x.id)}
+                    nom={x.titre}
+                    d={[t(x.description), x.duree.toLowerCase()].filter(Boolean).join(" · ")}
+                    p={euros(x.prix)}
+                  />
                 ))}
               </div>
             </div>
@@ -310,7 +317,7 @@ export default function ResaDrawer() {
                       disabled={full}
                       onClick={() => setSlot(s.hour)}
                     >
-                      <b>{s.hour}h00</b>
+                      <b>{heure(s.hour, lang)}</b>
                       <span className="aff">
                         {[0, 1, 2].map((k) => (
                           <i key={k} className={k <= s.affluence ? "f" : ""} />
@@ -365,7 +372,7 @@ export default function ResaDrawer() {
                 <div className="r-recap">
                   <div className="row">
                     <span>{b.recap.rituel}</span>
-                    <b>{f.nom}</b>
+                    <b>{f.titre}</b>
                   </div>
                   <div className="row">
                     <span>{b.recap.espace}</span>
@@ -376,7 +383,7 @@ export default function ResaDrawer() {
                   <div className="row">
                     <span>{b.recap.date}</span>
                     <b>
-                      {b.jours[dDate.getDay()]} {dDate.getDate()} {b.mois[dDate.getMonth()]} · {slot}h00{" "}
+                      {b.jours[dDate.getDay()]} {dDate.getDate()} {b.mois[dDate.getMonth()]} · {slot !== null ? heure(slot, lang) : ""}{" "}
                       <button type="button" className="r-edit" onClick={() => goEdit(2)}>
                         {b.review.modifier}
                       </button>

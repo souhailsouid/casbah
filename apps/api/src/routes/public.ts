@@ -3,7 +3,6 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import {
   COLLECTIONS,
-  FORFAITS,
   RESTAURANT_ID,
   addDays,
   availabilityQuerySchema,
@@ -14,7 +13,7 @@ import {
   type SlotCounter,
 } from "@casbah/shared";
 import { getDb } from "../infra/firestore/client.js";
-import { getRestaurant } from "../domain/restaurant.js";
+import { currentOffer, getRestaurant } from "../domain/restaurant.js";
 import { cancelByCustomer, createReservation, findByCancelToken } from "../domain/reservations.js";
 import { notify } from "../infra/notifications/notify.js";
 
@@ -44,6 +43,13 @@ export async function publicRoutes(app: FastifyInstance) {
       maxPersons: settings.maxPersonsPerBooking,
       days: buildAvailability({ settings, espace: req.query.espace, from, days: req.query.days, counters }),
     };
+  });
+
+  /** Les 3 offres de la page d'accueil (titre, description, prix, caractéristiques), réglées par le marchand. */
+  r.get("/offers", async (_req, reply) => {
+    const { offers } = await getRestaurant();
+    reply.header("Cache-Control", "public, max-age=60");
+    return { offers };
   });
 
   /** Création d'une demande. Rate-limitée par IP, idempotente, pot de miel. */
@@ -85,7 +91,7 @@ export async function publicRoutes(app: FastifyInstance) {
       date: res.date,
       hour: res.hour,
       persons: res.persons,
-      forfait: FORFAITS[res.forfait].nom,
+      forfait: currentOffer(res.forfait).titre,
       espace: res.espace,
       name: res.customer.name,
       canCancel: isActive(res.status),
