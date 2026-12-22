@@ -19,10 +19,7 @@ export default function Bains() {
               <span>{t("CHAPITRE I")}</span>
             </div>
             <h2 data-rv style={{ "--d": ".1s" } as React.CSSProperties}>
-              {t("Les Bains — des rituels clairs,")}
-              <br />
-              {t("des prix ")}
-              <em>{t("affichés")}</em>.
+              {t("Les Bains")}
             </h2>
           </div>
 

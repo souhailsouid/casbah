@@ -358,8 +358,8 @@ h2 em { font-style: italic; color: var(--or); }
 .plat .note { font-size: 12px; color: var(--creme-2); font-style: italic; }
 .plat .dots { flex-grow: 1; border-bottom: 1px dotted rgba(201,164,92,.35); transform: translateY(-6px); }
 .plat .px { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; color: var(--or); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.carte .foot { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
-@media (max-width: 640px) { .carte .foot { flex-wrap: wrap; justify-content: center; } .carte .foot .rule { display: none; } }
+.carte .foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; margin-top: 26px; }
+@media (max-width: 640px) { .carte .foot .rule { display: none; } }
 .carte .foot .rule { flex-grow: 1; height: 1px; background: rgba(201,164,92,.2); }
 .carte .foot span { font-family: "Marcellus", serif; font-size: 10.5px; letter-spacing: .26em; color: var(--creme-2); white-space: nowrap; }
 
@@ -451,6 +451,7 @@ h2 em { font-style: italic; color: var(--or); }
 .info .row { display: flex; justify-content: space-between; gap: 16px; font-size: 14.5px; }
 .info .row b { color: var(--sable); font-weight: 500; }
 .info .row span { color: var(--creme-2); font-variant-numeric: tabular-nums; }
+.info .row span.ferme { color: var(--terre); font-weight: 600; }
 .info .ferme { color: var(--terre); font-weight: 600; font-size: 13.5px; letter-spacing: .04em; }
 .demo-note { margin-top: 44px; text-align: center; font-size: 12px; letter-spacing: .1em; color: rgba(241,232,212,.35); font-style: italic; }
 

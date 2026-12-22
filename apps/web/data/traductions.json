@@ -115,10 +115,6 @@
   "CHAPTER III",
   "الفصل الثالث"
  ],
- "Les Bains — des rituels clairs,": [
-  "The Baths — clear rituals,",
-  "الحمّامات — طقوس واضحة،"
- ],
  "des prix ": [
   "prices ",
   "وأسعار "
@@ -206,10 +202,6 @@
  "puis la table": [
   "then the table",
   "ثم المائدة"
- ],
- "La Table — plus qu'un repas, une ": [
-  "The Table — more than a meal, an ",
-  "المائدة — أكثر من وجبة، إنها "
  ],
  "expérience": [
   "experience",
@@ -307,10 +299,6 @@
   "dinner",
   "العشاء"
  ],
- "Rituel en groupe puis table dressée pour vous — l'offre idéale pour les équipes de la zone d'activité de Roissy-en-Brie. Devis sous 24 h, à partir de 8 personnes.": [
-  "A group ritual then a table set for you — ideal for teams from the Roissy-en-Brie business area. Quote within 24h, from 8 people.",
-  "طقوس جماعية ثم مائدة معدّة لكم — العرض المثالي لفرق منطقة روازي أون بري. عرض سعر خلال 24 ساعة، ابتداءً من 8 أشخاص."
- ],
  "DEMANDER UN DEVIS": [
   "REQUEST A QUOTE",
   "اطلب عرض سعر"
@@ -370,18 +358,6 @@
  "Mardi": [
   "Tuesday",
   "الثلاثاء"
- ],
- "Mercredi au lundi": [
-  "Wednesday to Monday",
-  "من الأربعاء إلى الاثنين"
- ],
- "Tous les jours": [
-  "Every day",
-  "يوميًا"
- ],
- "Fermé le mardi": [
-  "Closed on Tuesdays",
-  "مغلق يوم الثلاثاء"
  ],
  "Midi & soir": [
   "Lunch & dinner",
@@ -923,10 +899,6 @@
   "Click to enlarge",
   "انقر للتكبير"
  ],
- "Suppl. agneau +2 €": [
-  "Lamb suppl. +€2",
-  "زيادة للغنم +2 €"
- ],
  "Ouvrir le menu": [
   "Open menu",
   "افتح القائمة"
@@ -942,10 +914,6 @@
  "Langue / Language": [
   "Language",
   "اللغة"
- ],
- "RÉSERVER LA FORMULE ÉVASION": [
-  "BOOK THE ESCAPE PACKAGE — €49",
-  "احجز صيغة الاسترخاء"
  ],
  "Accès 2 heures": [
   "2 hours' access",
@@ -978,5 +946,65 @@
  "MOMENT DE LA JOURNÉE": [
   "TIME OF DAY",
   "وقت اليوم"
+ ],
+ "La table aux saveurs ": [
+  "A table with the flavours ",
+  "مائدة بنكهات "
+ ],
+ "d'Orient": [
+  "of the Orient",
+  "الشرق"
+ ],
+ "Plats à base d'agneau + 2 euros": [
+  "Lamb dishes + 2 euros",
+  "أطباق لحم الغنم + 2 يورو"
+ ],
+ "RÉSERVER LE RITUEL SIGNATURE": [
+  "BOOK THE SIGNATURE RITUAL",
+  "احجز الطقس المميّز"
+ ],
+ "Rituel en groupe puis table dressée pour vous — l'offre idéale pour les entreprises. Devis sous 24 h, à partir de 8 personnes.": [
+  "A group ritual, then a table set for you — the ideal offer for companies. Quote within 24 hours, from 8 people.",
+  "طقس جماعي ثم مائدة مُعدّة لكم — العرض الأمثل للشركات. عرض سعر خلال 24 ساعة، ابتداءً من 8 أشخاص."
+ ],
+ "Lundi": [
+  "Monday",
+  "الاثنين"
+ ],
+ "Mercredi": [
+  "Wednesday",
+  "الأربعاء"
+ ],
+ "Jeudi": [
+  "Thursday",
+  "الخميس"
+ ],
+ "Vendredi": [
+  "Friday",
+  "الجمعة"
+ ],
+ "Samedi": [
+  "Saturday",
+  "السبت"
+ ],
+ "Dimanche": [
+  "Sunday",
+  "الأحد"
+ ],
+ "Fermé": [
+  "Closed",
+  "مغلق"
+ ],
+ "Les belles habitudes méritent d'être ": [
+  "Good habits deserve to be ",
+  "العادات الجميلة تستحق "
+ ],
+ "récompensées": [
+  "rewarded",
+  "المكافأة"
+ ],
+ "Collectionnez les moments de bien-être, nous récompensons votre fidélité.": [
+  "Collect moments of well-being — we reward your loyalty.",
+  "اجمعوا لحظات الراحة، ونحن نكافئ وفاءكم."
  ]
 }

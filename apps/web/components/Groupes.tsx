@@ -23,7 +23,7 @@ export default function Groupes() {
               <em>{t("dîner")}</em>.
             </h2>
             <p className="chap-copy">
-              {t("Rituel en groupe puis table dressée pour vous — l'offre idéale pour les équipes de la zone d'activité de Roissy-en-Brie. Devis sous 24 h, à partir de 8 personnes.")}
+              {t("Rituel en groupe puis table dressée pour vous — l'offre idéale pour les entreprises. Devis sous 24 h, à partir de 8 personnes.")}
             </p>
           </div>
           <a

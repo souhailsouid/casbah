@@ -9,7 +9,7 @@ import { Etoile4 } from "./Icons";
 export default function Hero() {
   const { t } = useI18n();
   const { openResa, forfaits } = useSite();
-  const evasion = forfaits.find((f) => f.id === "evasion")!;
+  const rituel = forfaits.find((f) => f.id === "rituel")!;
 
   return (
     <>
@@ -55,11 +55,11 @@ export default function Hero() {
               data-cur
               onClick={(e) => {
                 e.preventDefault();
-                openResa(evasion.id);
+                openResa(rituel.id);
               }}
             >
               <span>
-                {t("RÉSERVER LA FORMULE ÉVASION")} — {euros(evasion.prix)}
+                {t("RÉSERVER LE RITUEL SIGNATURE")} — {euros(rituel.prix)}
               </span>
             </a>
             <a className="btn ghost" href="#bains" data-mag data-cur>

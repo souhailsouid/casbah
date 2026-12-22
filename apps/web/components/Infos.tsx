@@ -2,6 +2,19 @@
 
 import { useI18n } from "@/lib/i18n";
 
+/** Horaires jour par jour. `hommes: null` = espace hommes fermé ce jour-là. */
+const F = "9h00 — 14h30";
+const H = "15h00 — 22h00";
+const JOURS: { nom: string; femmes: string; hommes: string | null }[] = [
+  { nom: "Lundi", femmes: F, hommes: H },
+  { nom: "Mardi", femmes: "10h00 — 22h00", hommes: null },
+  { nom: "Mercredi", femmes: F, hommes: H },
+  { nom: "Jeudi", femmes: F, hommes: H },
+  { nom: "Vendredi", femmes: F, hommes: H },
+  { nom: "Samedi", femmes: F, hommes: H },
+  { nom: "Dimanche", femmes: F, hommes: H },
+];
+
 export default function Infos() {
   const { t } = useI18n();
   return (
@@ -20,22 +33,21 @@ export default function Infos() {
         <div className="infos-grid">
           <div className="info" data-rv>
             <div className="l">{t("FEMMES")}</div>
-            <div className="row">
-              <b>{t("Mardi")}</b>
-              <span>10h00 — 22h00</span>
-            </div>
-            <div className="row">
-              <b>{t("Mercredi au lundi")}</b>
-              <span>9h00 — 14h30</span>
-            </div>
+            {JOURS.map((j) => (
+              <div className="row" key={j.nom}>
+                <b>{t(j.nom)}</b>
+                <span>{j.femmes}</span>
+              </div>
+            ))}
           </div>
           <div className="info" data-rv style={{ "--d": ".1s" } as React.CSSProperties}>
             <div className="l">{t("HOMMES")}</div>
-            <div className="row">
-              <b>{t("Tous les jours")}</b>
-              <span>15h00 — 22h00</span>
-            </div>
-            <div className="ferme">{t("Fermé le mardi")}</div>
+            {JOURS.map((j) => (
+              <div className="row" key={j.nom}>
+                <b>{t(j.nom)}</b>
+                {j.hommes ? <span>{j.hommes}</span> : <span className="ferme">{t("Fermé")}</span>}
+              </div>
+            ))}
           </div>
           <div className="info" data-rv style={{ "--d": ".2s" } as React.CSSProperties}>
             <div className="l">{t("RESTAURANT")}</div>

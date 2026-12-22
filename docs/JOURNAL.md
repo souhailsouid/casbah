@@ -2,6 +2,15 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 22 décembre 2026 — Retouches de textes de l'accueil, horaires jour par jour
+
+- Bouton du haut de page : réserve le Rituel Signature (et non plus l'Évasion), prix lu dans les offres.
+- Titres : « Les Bains » seul ; « La table aux saveurs d'Orient ». Formule déjeuner : « Plats à base d'agneau + 2 euros ».
+- Groupes : « l'offre idéale pour les entreprises ».
+- Bandeau fidélité : nouveau titre et texte ; la phrase « Après N visites, profitez de… » reprend le nombre de tampons et la récompense réglés dans l'admin (non traduite en anglais et en arabe).
+- Horaires : une ligne par jour pour les femmes et pour les hommes (mardi « Fermé » côté hommes). Toujours écrits en dur dans `components/Infos.tsx`, pas reliés aux réglages de l'admin.
+- Pied de la carte du restaurant : passe à la ligne à toutes les largeurs (débordait vers 1024 px).
+
 ## 21 décembre 2026 — Offres modifiables, créneaux à la minute, devis daté
 
 Demande du client : fond noir partout, les 3 offres de l'accueil modifiables par le marchand, nouveaux prix, horaires à la demi-heure, vraie date dans le devis groupes, lien Instagram.

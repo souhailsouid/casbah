@@ -21,8 +21,8 @@ export default function Table() {
                 <span>{t("CHAPITRE II")}</span>
               </div>
               <h2 data-rv style={{ "--d": ".1s" } as React.CSSProperties}>
-                {t("La Table — plus qu'un repas, une ")}
-                <em>{t("expérience")}</em>.
+                {t("La table aux saveurs ")}
+                <em>{t("d'Orient")}</em>.
               </h2>
               <p className="chap-copy" data-rv style={{ "--d": ".2s" } as React.CSSProperties}>
                 {t("Brochettes, tagines mijotés, couscous le vendredi. On y vient enveloppé dans son peignoir après le hammam — ou juste pour la table.")}
@@ -32,7 +32,7 @@ export default function Table() {
               <div className="l">
                 <small>{t(FORMULE.titre)}</small>
                 <div>{t(FORMULE.detail)}</div>
-                <div style={{ fontSize: 12, marginTop: 4, color: "#8A6A24" }}>{t("Suppl. agneau +2 €")}</div>
+                <div style={{ fontSize: 12, marginTop: 4, color: "#8A6A24" }}>{t("Plats à base d'agneau + 2 euros")}</div>
               </div>
               <div className="p">{prix(FORMULE.prix)}</div>
             </div>
