@@ -1,4 +1,4 @@
-import { GROUP_MOMENT_LABELS_FR, GROUP_TYPE_LABELS_FR, type GroupMail, type GroupRequest, type Locale } from "@casbah/shared";
+import { GROUP_MOMENT_LABELS_FR, GROUP_TYPE_LABELS_FR, type GroupMail, type GroupRequest, type GroupReplyInput, type Locale, groupReplyDraft, groupWhatsappUrl } from "@casbah/shared";
 import { config } from "../../config.js";
 import { groupRequests } from "../../domain/groupes.js";
 import { getRestaurant } from "../../domain/restaurant.js";
@@ -16,10 +16,11 @@ const longDate = (date: string, locale: Locale) => `${formatDate(date, locale)} 
 
 export function buildGroupMerchantEmail(g: GroupRequest): Message["email"] {
   const quand = [g.date ? longDate(g.date, "fr") : "date à définir", g.moment ? GROUP_MOMENT_LABELS_FR[g.moment].toLowerCase() : ""].filter(Boolean).join(", ");
+  const whatsapp = g.phone && g.whatsappOptIn ? groupWhatsappUrl(g, groupReplyDraft("in_progress", g).text) : null;
   return {
     subject: `Demande de devis : ${GROUP_TYPE_LABELS_FR[g.type]}, ${g.persons} personnes`,
     title: "Nouvelle demande de devis",
-    lines: [`${g.name} attend une proposition sous 24 h.`, ...(g.email ? ["Répondez simplement à cet e-mail : votre réponse part directement au client."] : [])],
+    lines: [`${g.name} attend une proposition sous 24 h.`, g.email ? "Répondez-lui depuis l'admin (devis, confirmation, refus), ou répondez simplement à cet e-mail." : "Pas d'e-mail laissé : répondez-lui par téléphone" + (whatsapp ? " ou sur WhatsApp." : ".")],
     notes: {
       title: "LA DEMANDE",
       items: [
@@ -28,11 +29,12 @@ export function buildGroupMerchantEmail(g: GroupRequest): Message["email"] {
         `Repas : ${g.repas ? "avec repas au restaurant" : "sans repas"}`,
         `Quand : ${quand}`,
         `Nom : ${g.name}`,
-        ...(g.phone ? [`Téléphone : ${g.phone}`] : []),
+        ...(g.phone ? [`Téléphone : ${g.phone}${g.whatsappOptIn ? " (accepte WhatsApp)" : ""}`] : []),
         ...(g.email ? [`E-mail : ${g.email}`] : []),
       ],
     },
-    cta: { label: "Voir les demandes", url: `${config.webUrl}/admin/devis` },
+    cta: { label: "Répondre à la demande", url: `${config.webUrl}/admin/devis` },
+    ...(whatsapp ? { secondary: { label: "Répondre sur WhatsApp", url: whatsapp } } : {}),
   };
 }
 
@@ -68,6 +70,23 @@ const CLIENT: Record<Locale, (g: GroupRequest) => { subject: string; title: stri
 
 export function buildGroupCustomerEmail(g: GroupRequest): Message["email"] {
   return CLIENT[g.locale](g);
+}
+
+const REPLY_TITLES: Record<Locale, Record<GroupReplyInput["action"], string>> = {
+  fr: { in_progress: "Votre demande est en cours", quoted: "Votre devis", confirmed: "C'est confirmé", declined: "Votre demande" },
+  en: { in_progress: "Your request is in progress", quoted: "Your quote", confirmed: "It's confirmed", declined: "Your request" },
+  ar: { in_progress: "طلبكم قيد المعالجة", quoted: "عرض السعر", confirmed: "تم التأكيد", declined: "طلبكم" },
+};
+
+/** Réponse du restaurant au client. Lève une erreur si l'envoi échoue : le restaurant la voit et peut réessayer. */
+export async function sendGroupReply(g: GroupRequest, r: GroupReplyInput): Promise<void> {
+  const { notifyEmail } = await getRestaurant();
+  await sendEmail({
+    to: g.email!,
+    message: { subject: r.subject!, title: REPLY_TITLES[g.locale][r.action], lines: r.text!.split("\n").map((l) => l.trim()).filter(Boolean) },
+    locale: g.locale,
+    replyTo: notifyEmail,
+  });
 }
 
 async function sendOne(g: GroupRequest, target: Target, notifyEmail: string): Promise<GroupMail> {

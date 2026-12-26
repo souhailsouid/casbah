@@ -2,20 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
-import { COLLECTIONS, GROUP_MOMENT_LABELS_FR, GROUP_TYPE_LABELS_FR, RESTAURANT_ID, type GroupRequest } from "@casbah/shared";
+import { COLLECTIONS, GROUP_MOMENT_LABELS_FR, GROUP_STATUS_LABELS_FR, GROUP_TYPE_LABELS_FR, RESTAURANT_ID, type GroupReplyAction, type GroupReplyChannel, type GroupRequest, type GroupStatus } from "@casbah/shared";
 import { getFirebaseDb } from "@/lib/firebase-client";
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { useToast } from "@/components/admin/AdminShell";
+import GroupReplyDialog from "@/components/admin/GroupReplyDialog";
 import { dateLabel } from "@/components/admin/ReservationRow";
 
 const recu = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+const PAR: Record<GroupReplyChannel, string> = { email: "par e-mail", whatsapp: "sur WhatsApp", phone: "par téléphone" };
+const EN_COURS: GroupStatus[] = ["in_progress", "quoted"];
 
 /** Demandes de devis groupes / CSE, en temps réel. */
 export default function DevisPage() {
   const toast = useToast();
   const [items, setItems] = useState<GroupRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [replying, setReplying] = useState<{ g: GroupRequest; action: GroupReplyAction } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(
@@ -28,11 +33,11 @@ export default function DevisPage() {
     [],
   );
 
-  const setStatus = async (g: GroupRequest, status: GroupRequest["status"]) => {
+  const setStatus = async (g: GroupRequest, status: "new" | "done") => {
     setBusyId(g.id);
     try {
       await adminApi.groupStatus(g.id, status);
-      toast(status === "done" ? "Demande marquée comme traitée." : "Demande remise à traiter.");
+      toast(status === "done" ? "Demande classée, sans message au client." : "Demande remise à traiter.");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Action impossible.");
     } finally {
@@ -41,13 +46,15 @@ export default function DevisPage() {
   };
 
   const bloc = (titre: string, list: GroupRequest[], vide: string) => (
-    <section>
+    <section className="adm-sec">
       <h2>
         {titre} · {list.length}
       </h2>
       <div className="adm-list">
         {list.length === 0 && <div className="adm-empty">{vide}</div>}
         {list.map((g) => {
+          const last = g.replies?.at(-1);
+          const open = g.status === "new" || EN_COURS.includes(g.status);
           const l = g.date ? dateLabel(g.date) : null;
           return (
             <div key={g.id} className={"adm-row" + (g.status === "new" ? " pending" : "")}>
@@ -65,16 +72,38 @@ export default function DevisPage() {
                 </span>
                 <span>
                   {g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}
-                  {g.email && <a href={`mailto:${g.email}`}>{g.email}</a>}
+                </span>
+                <span>
+                  {g.email ? <a href={`mailto:${g.email}`}>{g.email}</a> : "Pas d'e-mail laissé"}
                 </span>
                 <span>Reçue le {recu(g.createdAt)}</span>
+                {g.status !== "new" && (
+                  <span className={"decision" + (g.status === "confirmed" || g.status === "declined" ? ` ${g.status}` : "")}>
+                    {GROUP_STATUS_LABELS_FR[g.status]}
+                    {last && g.status !== "done" ? ` · ${PAR[last.channel]} le ${recu(last.at)}` : ""}
+                  </span>
+                )}
                 {g.mail.merchant.status === "failed" && <span className="decision declined">L'e-mail d'alerte n'est pas parti : cette demande n'est visible qu'ici.</span>}
                 {g.mail.customer?.status === "failed" && <span className="decision declined">L'accusé de réception au client n'est pas parti : vérifiez son adresse.</span>}
               </div>
               <div className="acts">
-                <button className={"btn sm" + (g.status === "new" ? "" : " ghost")} type="button" disabled={busyId === g.id} onClick={() => setStatus(g, g.status === "new" ? "done" : "new")}>
-                  <span>{g.status === "new" ? "MARQUER TRAITÉE" : "REMETTRE À TRAITER"}</span>
-                </button>
+                {open ? (
+                  <>
+                    <button className="btn sm" type="button" onClick={() => setReplying({ g, action: g.status === "quoted" ? "confirmed" : "quoted" })}>
+                      <span>{g.status === "quoted" ? "CONFIRMER" : "RÉPONDRE"}</span>
+                    </button>
+                    <button className="btn sm ghost" type="button" onClick={() => setReplying({ g, action: "declined" })}>
+                      <span>REFUSER</span>
+                    </button>
+                    <button className="btn sm ghost" type="button" disabled={busyId === g.id} onClick={() => setStatus(g, "done")}>
+                      <span>CLASSER SANS MESSAGE</span>
+                    </button>
+                  </>
+                ) : (
+                  <button className="btn sm ghost" type="button" disabled={busyId === g.id} onClick={() => setStatus(g, "new")}>
+                    <span>REMETTRE À TRAITER</span>
+                  </button>
+                )}
               </div>
             </div>
           );
@@ -89,7 +118,7 @@ export default function DevisPage() {
         <h1>
           Les <em>devis</em>.
         </h1>
-        <p className="muted">Demandes de groupes et de CSE envoyées depuis le site. Répondez au client par téléphone ou par e-mail, puis marquez la demande comme traitée.</p>
+        <p className="muted">Demandes de groupes et de CSE envoyées depuis le site. « Répondre » prépare un message pour le client : demande en cours, devis, confirmation ou refus.</p>
       </div>
       {error && <div className="r-error">{error}</div>}
       {items === null ? (
@@ -97,9 +126,11 @@ export default function DevisPage() {
       ) : (
         <>
           {bloc("À TRAITER", items.filter((g) => g.status === "new"), "Aucune demande en attente.")}
-          {bloc("TRAITÉES", items.filter((g) => g.status === "done"), "Aucune demande traitée pour l'instant.")}
+          {bloc("EN COURS", items.filter((g) => EN_COURS.includes(g.status)), "Aucun devis en attente de réponse.")}
+          {bloc("TERMINÉES", items.filter((g) => g.status !== "new" && !EN_COURS.includes(g.status)), "Aucune demande terminée pour l'instant.")}
         </>
       )}
+      {replying && <GroupReplyDialog key={replying.g.id + replying.action} g={replying.g} initial={replying.action} onClose={() => setReplying(null)} />}
     </>
   );
 }

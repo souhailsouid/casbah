@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { GROUP_MOMENTS, GROUP_TYPES, parseContact } from "@casbah/shared";
+import { GROUP_MOMENTS, GROUP_TYPES, normalizePhone } from "@casbah/shared";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { createGroupRequest, isApiConfigured } from "@/lib/api";
-import { suggestEmail } from "@/lib/email-check";
+import { createGroupRequest } from "@/lib/api";
+import { isEmailPlausible, suggestEmail } from "@/lib/email-check";
 import Drawer, { Field, Opt } from "./Drawer";
 import { PorteCoche } from "./Icons";
 
@@ -19,7 +19,6 @@ export default function DevisDrawer() {
   const { t, q, b, lang } = useI18n();
   const { open, closeDrawer } = useSite();
   const isOpen = open === "devis";
-  const live = isApiConfigured();
 
   const [type, setType] = useState<number | null>(null);
   const [pers, setPers] = useState(10);
@@ -27,7 +26,9 @@ export default function DevisDrawer() {
   const [date, setDate] = useState("");
   const [moment, setMoment] = useState<number | null>(null);
   const [nom, setNom] = useState("");
-  const [contact, setContact] = useState("");
+  const [tel, setTel] = useState("");
+  const [email, setEmail] = useState("");
+  const [optIn, setOptIn] = useState(true);
   const [website, setWebsite] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -42,20 +43,14 @@ export default function DevisDrawer() {
     return `${b.jours[dt.getDay()]} ${d} ${b.mois[m - 1]} ${y}`;
   };
 
-  const ok = type !== null && repas !== null && nom.trim().length > 1 && contact.trim().length > 5;
-  const suggestion = contact.includes("@") ? suggestEmail(contact) : null;
+  const phone = normalizePhone(tel);
+  const emailOk = !email.trim() || isEmailPlausible(email);
+  const suggestion = email.trim() ? suggestEmail(email) : null;
+  const ok = type !== null && repas !== null && nom.trim().length > 1 && phone !== null && emailOk;
 
   const submit = async () => {
-    if (!ok || busy) return;
+    if (!ok || busy || !phone) return;
     setError(null);
-    if (!parseContact(contact)) {
-      setError(b.errContact);
-      return;
-    }
-    if (!live) {
-      setDone(true);
-      return;
-    }
     setBusy(true);
     try {
       if (!idemKey.current) idemKey.current = crypto.randomUUID();
@@ -66,7 +61,10 @@ export default function DevisDrawer() {
         date: date || undefined,
         moment: moment !== null ? GROUP_MOMENTS[moment] : undefined,
         name: nom.trim(),
-        contact: contact.trim(),
+        phone,
+        email: email.trim() || undefined,
+        whatsappOptIn: optIn,
+        contact: phone,
         locale: lang,
         idempotencyKey: idemKey.current,
         website: website || undefined,
@@ -89,7 +87,9 @@ export default function DevisDrawer() {
       setDate("");
       setMoment(null);
       setNom("");
-      setContact("");
+      setTel("");
+      setEmail("");
+      setOptIn(true);
       setDone(false);
       setError(null);
     }
@@ -119,7 +119,12 @@ export default function DevisDrawer() {
             {t("Demande ")}
             <em>{t("reçue")}</em>.
           </div>
-          <p>{b.devisDone(b.types[type ?? 0], pers, repas === 0)}</p>
+          <p>{b.devisDone(b.types[type ?? 0], pers, repas === 0, optIn, !!email.trim())}</p>
+          {email.trim() && (
+            <p className="r-hint">
+              {t("Accusé de réception envoyé à")} <b dir="ltr">{email.trim()}</b>
+            </p>
+          )}
           {date && (
             <p className="r-hint">
               {t("DATE SOUHAITÉE")} : {dateLabel(date)}
@@ -163,13 +168,22 @@ export default function DevisDrawer() {
               <Opt key={x} sel={moment === i} onClick={() => setMoment(moment === i ? null : i)} nom={<span style={{ fontSize: 16 }}>{x}</span>} style={{ padding: "12px 18px" }} />
             ))}
           </div>
-          <Field id="d-nom" label={t("VOTRE NOM (OU ENTREPRISE / CSE)")} placeholder={t("Prénom Nom — Société")} value={nom} onChange={setNom} />
-          <Field id="d-contact" label={t("TÉLÉPHONE OU E-MAIL")} placeholder="06 12 34 56 78" value={contact} onChange={setContact} />
-          {suggestion && (
-            <button type="button" className="r-suggest" onClick={() => setContact(suggestion)}>
+          <Field id="d-nom" label={t("VOTRE NOM (OU ENTREPRISE / CSE)")} placeholder={t("Prénom Nom — Société")} value={nom} onChange={setNom} autoComplete="name" />
+          <Field id="d-tel" label={t("TÉLÉPHONE")} placeholder="06 12 34 56 78" type="tel" value={tel} onChange={setTel} autoComplete="tel" />
+          {tel.trim().length > 5 && !phone && <div className="r-error">{b.errPhone}</div>}
+          <label className="r-check">
+            <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} />
+            <span>{t("Recevoir la réponse sur WhatsApp à ce numéro")}</span>
+          </label>
+          <Field id="d-email" label={b.emailLabel} placeholder="prenom@email.fr" type="email" value={email} onChange={setEmail} autoComplete="email" />
+          {suggestion ? (
+            <button type="button" className="r-suggest" onClick={() => setEmail(suggestion)}>
               {b.emailSuggest} <b>{suggestion}</b>{q}
             </button>
+          ) : (
+            email.trim().length > 3 && !emailOk && <div className="r-error">{b.emailInvalid}</div>
           )}
+          {!email.trim() && <div className="r-hint">{t("Avec votre e-mail, vous recevez la confirmation de votre demande et le devis par écrit.")}</div>}
           {/* Pot de miel : invisible pour les visiteurs, rempli par les robots. */}
           <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
           {error && (
@@ -177,7 +191,6 @@ export default function DevisDrawer() {
               {error}
             </div>
           )}
-          {!live && <div className="r-hint">{t("Démo — aucune demande réelle n'est envoyée. En production : devis sous 24 h.")}</div>}
         </div>
       )}
     </Drawer>

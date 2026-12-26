@@ -591,17 +591,9 @@
   "YOUR NAME (OR COMPANY)",
   "اسمك (أو الشركة)"
  ],
- "TÉLÉPHONE OU E-MAIL": [
-  "PHONE OR E-MAIL",
-  "الهاتف أو البريد الإلكتروني"
- ],
  "Prénom Nom — Société": [
   "First Last — Company",
   "الاسم واللقب — الشركة"
- ],
- "Démo — aucune demande réelle n'est envoyée. En production : devis sous 24 h.": [
-  "Demo — no real request is sent. In production: quote within 24h.",
-  "تجريبي — لا يُرسل أي طلب حقيقي. في النسخة النهائية: عرض سعر خلال 24 ساعة."
  ],
  "RECEVOIR MON DEVIS SOUS 24 H": [
   "GET MY QUOTE WITHIN 24H",
@@ -1362,5 +1354,17 @@
  "Votre réservation": [
   "Your booking",
   "حجزكم"
+ ],
+ "Recevoir la réponse sur WhatsApp à ce numéro": [
+  "Receive the reply on WhatsApp at this number",
+  "استلام الرد عبر واتساب على هذا الرقم"
+ ],
+ "Accusé de réception envoyé à": [
+  "Acknowledgement sent to",
+  "تم إرسال إشعار الاستلام إلى"
+ ],
+ "Avec votre e-mail, vous recevez la confirmation de votre demande et le devis par écrit.": [
+  "With your email, you receive an acknowledgement of your request and the quote in writing.",
+  "عبر بريدكم الإلكتروني تتلقون إشعار استلام طلبكم وعرض السعر مكتوبًا."
  ]
 }

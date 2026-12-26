@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { RESTAURANT_ID, customerMessageSchema, decisionSchema, groupStatusSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
+import { RESTAURANT_ID, customerMessageSchema, decisionSchema, groupReplySchema, groupStatusSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
 import { requireAdmin, requireAuth } from "../infra/auth/auth-middleware.js";
 import { getReservation, listReservations, transition } from "../domain/reservations.js";
-import { setGroupRequestStatus } from "../domain/groupes.js";
+import { getGroupRequest, recordGroupReply, setGroupRequestStatus } from "../domain/groupes.js";
 import { getRestaurant, updateRestaurant } from "../domain/restaurant.js";
+import { sendGroupReply } from "../infra/notifications/group-emails.js";
 import { notificationsFor, notify, sendCustomerMessage } from "../infra/notifications/notify.js";
 
 const idParams = z.object({ id: z.string().min(1).max(64) });
@@ -74,7 +75,24 @@ export async function adminRoutes(app: FastifyInstance) {
     return { reservation: res };
   });
 
-  /** Demande de devis traitée, ou remise à traiter (la liste est lue en temps réel dans Firestore). */
+  /** Réponse au client (en cours, devis, confirmation, refus). Le statut ne change que si l'e-mail est bien parti. */
+  r.post("/groupes/:id/reply", { schema: { params: idParams, body: groupReplySchema } }, async (req, reply) => {
+    const g = await getGroupRequest(req.params.id);
+    const { action, channel, subject, text } = req.body;
+    if (channel === "email") {
+      if (!g.email) return reply.code(400).send({ code: "no_email", error: "Ce client n'a pas laissé d'e-mail." });
+      try {
+        await sendGroupReply(g, req.body);
+      } catch (err) {
+        req.log.error({ err, id: g.id }, "[groupes] réponse non envoyée");
+        return reply.code(502).send({ code: "send_failed", error: "L'e-mail n'est pas parti. Réessayez dans un instant." });
+      }
+    }
+    const request = await recordGroupReply(g.id, { action, channel, ...(channel === "email" ? { subject } : {}), ...(channel !== "phone" ? { text } : {}), at: new Date().toISOString(), by: `admin:${req.user!.uid}` });
+    return { request };
+  });
+
+  /** Demande classée sans message, ou remise à traiter (la liste est lue en temps réel dans Firestore). */
   r.post("/groupes/:id/status", { schema: { params: idParams, body: groupStatusSchema } }, async (req) => ({
     request: await setGroupRequestStatus(req.params.id, req.body.status),
   }));

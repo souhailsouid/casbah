@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GROUP_MAX_PERSONS, GROUP_MIN_PERSONS, GROUP_MOMENTS, GROUP_TYPES } from "./groupes.js";
+import { GROUP_MAX_PERSONS, GROUP_MIN_PERSONS, GROUP_MOMENTS, GROUP_PRICE_PLACEHOLDER, GROUP_REPLY_ACTIONS, GROUP_REPLY_CHANNELS, GROUP_TYPES } from "./groupes.js";
 import { loyaltySettingsSchema } from "./loyalty.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -148,7 +148,7 @@ export function normalizePhone(raw: string, defaultCountry: "FR" = "FR"): string
   return null;
 }
 
-/** Champ « téléphone ou e-mail » : reconnaît l'un ou l'autre, null si aucun des deux. */
+/** Ancien champ « téléphone ou e-mail » : reconnaît l'un ou l'autre, null si aucun des deux. */
 export function parseContact(raw: string): { phone: string } | { email: string } | null {
   const v = raw.trim();
   if (v.includes("@")) return z.string().email().max(120).safeParse(v).success ? { email: v } : null;
@@ -168,12 +168,29 @@ export const createGroupRequestSchema = z.object({
   date: z.string().regex(DATE_RE).refine(realDate, "Date impossible").optional(),
   moment: z.enum(GROUP_MOMENTS).optional(),
   name: z.string().trim().min(2).max(100),
-  contact: z.string().trim().max(120).refine((v) => parseContact(v) !== null, "Téléphone ou e-mail illisible"),
+  phone: z.string().trim().regex(E164_RE, "Téléphone au format international attendu (+33…)").optional(),
+  email: z.string().trim().email().max(120).optional(),
+  whatsappOptIn: z.boolean().default(false),
+  /** Ancien champ unique « téléphone ou e-mail », encore envoyé par les pages restées ouvertes. */
+  contact: z.string().trim().max(120).refine((v) => parseContact(v) !== null, "Téléphone ou e-mail illisible").optional(),
   locale: z.enum(["fr", "en", "ar"]).default("fr"),
   idempotencyKey: z.string().uuid(),
   /** Pot de miel : doit rester vide (rempli par les robots). */
   website: z.string().max(200).optional(),
-});
+}).refine((v) => v.phone || v.contact, { message: "Téléphone attendu", path: ["phone"] });
 export type CreateGroupRequestInput = z.infer<typeof createGroupRequestSchema>;
+
+/** Réponse du restaurant à une demande de devis. Le texte est obligatoire, sauf pour un appel noté. */
+export const groupReplySchema = z
+  .object({
+    action: z.enum(GROUP_REPLY_ACTIONS),
+    channel: z.enum(GROUP_REPLY_CHANNELS),
+    subject: z.string().trim().min(3).max(150).optional(),
+    text: z.string().trim().min(5).max(3000).optional(),
+  })
+  .refine((v) => v.channel === "phone" || !!v.text, { message: "Message attendu", path: ["text"] })
+  .refine((v) => v.channel !== "email" || !!v.subject, { message: "Objet attendu", path: ["subject"] })
+  .refine((v) => v.channel === "phone" || !v.text?.includes(GROUP_PRICE_PLACEHOLDER), { message: "Prix à compléter", path: ["text"] });
+export type GroupReplyInput = z.infer<typeof groupReplySchema>;
 
 export const groupStatusSchema = z.object({ status: z.enum(["new", "done"]) });
