@@ -18,6 +18,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
 
+  const [devisCount, setDevisCount] = useState<number | null>(null);
+
   const show = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2600);
@@ -27,7 +29,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!auth.isAdmin) return;
     const q = query(collection(getFirebaseDb(), COLLECTIONS.reservations(RESTAURANT_ID)), where("status", "==", "pending"));
-    return onSnapshot(q, (snap) => setPendingCount(snap.size), () => setPendingCount(null));
+    const u1 = onSnapshot(q, (snap) => setPendingCount(snap.size), () => setPendingCount(null));
+    const q2 = query(collection(getFirebaseDb(), COLLECTIONS.groupRequests(RESTAURANT_ID)), where("status", "==", "new"));
+    const u2 = onSnapshot(q2, (snap) => setDevisCount(snap.size), () => setDevisCount(null));
+    return () => {
+      u1();
+      u2();
+    };
   }, [auth.isAdmin]);
 
   if (!auth.configured) {
@@ -60,6 +68,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           <div className="links">
             <Link href="/admin" className={is("/admin") ? "on" : ""}>
               Pile{pendingCount ? <span className="n">{pendingCount}</span> : null}
+            </Link>
+            <Link href="/admin/devis" className={is("/admin/devis") ? "on" : ""}>
+              Devis{devisCount ? <span className="n">{devisCount}</span> : null}
             </Link>
             <Link href="/admin/liste" className={is("/admin/liste") ? "on" : ""}>
               Historique

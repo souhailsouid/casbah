@@ -6,3 +6,4 @@ export * from "./reservation-state.js";
 export * from "./loyalty.js";
 export * from "./menu.js";
 export * from "./infos.js";
+export * from "./groupes.js";

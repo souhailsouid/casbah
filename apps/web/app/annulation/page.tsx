@@ -1,24 +1,23 @@
 "use client";
 
-import { formatHour } from "@casbah/shared";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ApiError, cancelReservation, getCancelInfo, type CancelInfo } from "@/lib/api";
+import { heure } from "@/lib/format";
+import { dateLongue, fill, I18nProvider, useI18n } from "@/lib/i18n";
 import { PorteCoche } from "@/components/Icons";
-
-const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-function label(date: string, hour: number) {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  const dt = new Date(y, m - 1, d);
-  return `${JOURS[dt.getDay()]} ${d} ${MOIS[m - 1]} à ${formatHour(hour)}`;
-}
 
 function Annulation() {
   const params = useSearchParams();
+  const { t, q, lang } = useI18n();
+  const quand = (date: string, hour: number) => {
+    const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+    return fill(t("{jour} à {heure}"), { jour: dateLongue(new Date(y, m - 1, d), lang, { weekday: "long", day: "numeric", month: "long" }), heure: heure(hour, lang) });
+  };
   const id = params.get("id") ?? "";
   const token = params.get("token") ?? "";
   const [info, setInfo] = useState<CancelInfo | null>(null);
+  /** Clé française, traduite à l'affichage. */
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -40,7 +39,7 @@ function Annulation() {
       await cancelReservation(id, token);
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Annulation impossible pour le moment.");
+      setError(e instanceof ApiError && e.code === "too_late" ? "Il est trop tard pour annuler en ligne. Appelez-nous." : e instanceof ApiError && e.code === "invalid_transition" ? "Cette réservation n'est plus active." : "Annulation impossible pour le moment.");
     } finally {
       setBusy(false);
     }
@@ -54,52 +53,54 @@ function Annulation() {
           <>
             <PorteCoche />
             <h1>
-              Réservation <em>annulée</em>.
+              {t("Réservation ")}
+              <em>{t("annulée")}</em>.
             </h1>
-            <p>Merci de nous avoir prévenus. À bientôt à La Casbah.</p>
+            <p>{t("Merci de nous avoir prévenus. À bientôt à La Casbah.")}</p>
             <a className="btn" href="../#bains">
-              <span>RÉSERVER UN AUTRE CRÉNEAU</span>
+              <span>{t("RÉSERVER UN AUTRE CRÉNEAU")}</span>
             </a>
           </>
         ) : info ? (
           <>
             <h1>
-              Annuler votre <em>réservation</em>&nbsp;?
+              {t("Annuler votre ")}
+              <em>{t("réservation")}</em>{q}
             </h1>
             <div className="r-recap">
               <div className="row">
-                <span>Nom</span>
+                <span>{t("Nom")}</span>
                 <b>{info.name}</b>
               </div>
               <div className="row">
-                <span>Rituel</span>
-                <b>{info.forfait}</b>
+                <span>{t("Rituel")}</span>
+                <b>{t(info.forfait)}</b>
               </div>
               <div className="row">
-                <span>Date</span>
-                <b>{label(info.date, info.hour)}</b>
+                <span>{t("Date")}</span>
+                <b>{quand(info.date, info.hour)}</b>
               </div>
               <div className="row">
-                <span>Personnes</span>
+                <span>{t("Personnes")}</span>
                 <b>{info.persons}</b>
               </div>
             </div>
             {info.canCancel ? (
               <>
-                <p className="r-hint">Annulation gratuite jusqu'à {info.cancelDeadlineHours} h avant le créneau. Passé ce délai, appelez-nous.</p>
+                <p className="r-hint">{fill(t("Annulation gratuite jusqu'à {n} h avant le créneau. Passé ce délai, appelez-nous."), { n: info.cancelDeadlineHours })}</p>
                 <button className={"btn" + (busy ? " busy" : "")} type="button" onClick={cancel} disabled={busy}>
-                  <span>{busy ? "ANNULATION…" : "CONFIRMER L'ANNULATION"}</span>
+                  <span>{busy ? t("ANNULATION…") : t("CONFIRMER L'ANNULATION")}</span>
                 </button>
               </>
             ) : (
-              <p className="r-hint">Cette réservation n'est plus active ({info.status}).</p>
+              <p className="r-hint">{t("Cette réservation n'est plus active.")}</p>
             )}
-            {error && <div className="r-error">{error}</div>}
+            {error && <div className="r-error">{t(error)}</div>}
           </>
         ) : (
           <>
-            <h1>Votre réservation</h1>
-            {error ? <div className="r-error">{error}</div> : <p className="r-hint">Chargement…</p>}
+            <h1>{t("Votre réservation")}</h1>
+            {error ? <div className="r-error">{t(error)}</div> : <p className="r-hint">{t("Chargement…")}</p>}
           </>
         )}
       </div>
@@ -110,7 +111,9 @@ function Annulation() {
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <Annulation />
+      <I18nProvider>
+        <Annulation />
+      </I18nProvider>
     </Suspense>
   );
 }

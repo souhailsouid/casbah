@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FORFAITS_PAR_DEFAUT, montantsCadeau, toForfaits, type Forfait, type ForfaitId } from "@/data/site";
-import { DEFAULT_MENU, INFOS_VIDES, resolveInfos, resolveMenu, type Infos, type Menu } from "@casbah/shared";
+import { DEFAULT_MENU, DEFAULT_INFOS, resolveInfos, resolveMenu, type Infos, type Menu } from "@casbah/shared";
 import { fetchInfos, fetchMenu, fetchOffers, isApiConfigured } from "@/lib/api";
 
 export type DrawerId = "resa" | "gift" | "devis" | "carte";
@@ -35,7 +35,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const [forfaits, setForfaits] = useState<Forfait[]>(FORFAITS_PAR_DEFAUT);
   const [giftAmt, setGiftAmt] = useState(() => FORFAITS_PAR_DEFAUT.find((f) => f.id === "evasion")!.prix);
   const [menu, setMenu] = useState<Menu>(DEFAULT_MENU);
-  const [infos, setInfos] = useState<Infos>(INFOS_VIDES);
+  const [infos, setInfos] = useState<Infos>(DEFAULT_INFOS);
   const [lightbox, setLightbox] = useState(false);
 
   const openDrawer = useCallback((id: DrawerId) => setOpen(id), []);

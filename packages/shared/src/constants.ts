@@ -77,6 +77,8 @@ export const COLLECTIONS = {
   reservations: (restaurantId: string) => `restaurants/${restaurantId}/reservations`,
   notifications: (restaurantId: string) => `restaurants/${restaurantId}/notifications`,
   slots: (restaurantId: string) => `restaurants/${restaurantId}/slots`,
+  /** Demandes de devis groupes / CSE. */
+  groupRequests: (restaurantId: string) => `restaurants/${restaurantId}/groupRequests`,
   loyaltyCards: (restaurantId: string) => `restaurants/${restaurantId}/loyaltyCards`,
   /** Index d'unicité : sha256(e-mail) → carte. */
   loyaltyEmails: (restaurantId: string) => `restaurants/${restaurantId}/loyaltyEmails`,

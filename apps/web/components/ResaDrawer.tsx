@@ -45,7 +45,7 @@ function parseDate(date: string): Date {
 }
 
 export default function ResaDrawer() {
-  const { t, b, lang } = useI18n();
+  const { t, q, b, lang } = useI18n();
   const { open, closeDrawer, forfait: preset, forfaits } = useSite();
   const isOpen = open === "resa";
   const live = isApiConfigured();
@@ -172,7 +172,7 @@ export default function ResaDrawer() {
         if (err.code === "full") setError(b.errFull);
         else if (err.code === "duplicate") setError(b.errDuplicate);
         else if (err.status === 429) setError(b.errGeneric);
-        else setError(err.message || b.errGeneric);
+        else setError(lang === "fr" && err.message ? err.message : b.errGeneric);
         if (err.code === "full" || err.code === "too_soon" || err.code === "closed") {
           idemKey.current = "";
           setStep(2);
@@ -187,7 +187,7 @@ export default function ResaDrawer() {
     }
   };
 
-  const doneTxt = f && dDate && slot !== null ? b.resaSent(f.titre, b.jours[dDate.getDay()]!, dDate.getDate(), b.mois[dDate.getMonth()]!, heure(slot, lang), optIn, !!email.trim()) : "";
+  const doneTxt = f && dDate && slot !== null ? b.resaSent(t(f.titre), b.jours[dDate.getDay()]!, dDate.getDate(), b.mois[dDate.getMonth()]!, heure(slot, lang), optIn, !!email.trim()) : "";
 
   return (
     <Drawer
@@ -226,7 +226,7 @@ export default function ResaDrawer() {
             <div className="rstep on">
               <div className="r-q">
                 {t("Quel ")}
-                <em>{t("rituel")}</em>&nbsp;?
+                <em>{t("rituel")}</em>{q}
               </div>
               <div className="r-opts">
                 {forfaits.map((x) => (
@@ -234,9 +234,9 @@ export default function ResaDrawer() {
                     key={x.id}
                     sel={forfait === x.id}
                     onClick={() => setForfait(x.id)}
-                    nom={x.titre}
+                    nom={t(x.titre)}
                     d={[t(x.description), x.duree.toLowerCase()].filter(Boolean).join(" · ")}
-                    p={euros(x.prix)}
+                    p={euros(x.prix, lang)}
                   />
                 ))}
               </div>
@@ -267,11 +267,11 @@ export default function ResaDrawer() {
                 ))}
               </div>
               <div className="r-count">
-                <button type="button" aria-label="Moins de personnes" onClick={() => setPers(Math.max(1, pers - 1))}>
+                <button type="button" aria-label={t("Moins de personnes")} onClick={() => setPers(Math.max(1, pers - 1))}>
                   −
                 </button>
                 <b>{pers}</b>
-                <button type="button" aria-label="Plus de personnes" onClick={() => setPers(Math.min(7, pers + 1))}>
+                <button type="button" aria-label={t("Plus de personnes")} onClick={() => setPers(Math.min(7, pers + 1))}>
                   +
                 </button>
                 <span className="r-hint">{t("personne(s) — à partir de 8, passez par l'offre Groupes")}</span>
@@ -282,7 +282,7 @@ export default function ResaDrawer() {
             <div className="rstep on">
               <div className="r-q">
                 {t("Quel ")}
-                <em>{t("moment")}</em>&nbsp;?
+                <em>{t("moment")}</em>{q}
               </div>
               <div className="r-days" aria-busy={loadingDays}>
                 {days.map((o, i) => {
@@ -348,7 +348,7 @@ export default function ResaDrawer() {
               <Field id="r-email" label={b.emailLabel} placeholder="prenom@email.fr" type="email" value={email} onChange={setEmail} autoComplete="email" />
               {emailSuggestion ? (
                 <button type="button" className="r-suggest" onClick={() => setEmail(emailSuggestion)}>
-                  {b.emailSuggest} <b>{emailSuggestion}</b>&nbsp;?
+                  {b.emailSuggest} <b>{emailSuggestion}</b>{q}
                 </button>
               ) : (
                 email.trim().length > 3 && !emailOk && <div className="r-error">{b.emailInvalid}</div>
@@ -360,7 +360,7 @@ export default function ResaDrawer() {
             <div className="rstep on">
               <div className="r-q">
                 {b.review.q1}
-                <em>{b.review.q2}</em>&nbsp;?
+                <em>{b.review.q2}</em>{q}
               </div>
               <div className="r-hint">{b.review.intro}</div>
 
@@ -372,7 +372,7 @@ export default function ResaDrawer() {
                 <div className="r-recap">
                   <div className="row">
                     <span>{b.recap.rituel}</span>
-                    <b>{f.titre}</b>
+                    <b>{t(f.titre)}</b>
                   </div>
                   <div className="row">
                     <span>{b.recap.espace}</span>
@@ -391,7 +391,7 @@ export default function ResaDrawer() {
                   </div>
                   <div className="tot">
                     <span>{b.recap.total}</span>
-                    <b>{euros(total)}</b>
+                    <b>{euros(total, lang)}</b>
                   </div>
                 </div>
                 <div className="r-hint">{b.depositNote(depot)}</div>

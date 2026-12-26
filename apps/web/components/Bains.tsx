@@ -6,7 +6,7 @@ import { TEMPERATURES } from "@/data/site";
 import { euros } from "@/lib/format";
 
 export default function Bains() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { openResa, forfaits, infos } = useSite();
   const details = [
     { titre: "PEIGNOIR, SERVIETTE & MULES", texte: infos.linge },
@@ -51,7 +51,7 @@ export default function Bains() {
                 style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}
                 role="button"
                 tabIndex={0}
-                aria-label={`${t("RÉSERVER")} ${f.titre}`}
+                aria-label={`${t("RÉSERVER")} ${t(f.titre)}`}
                 onClick={() => openResa(f.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -62,7 +62,7 @@ export default function Bains() {
               >
                 {f.star && <div className="tag">{t("LE PLUS CHOISI")}</div>}
                 <div className="num">{f.num}</div>
-                <h3>{f.titre}</h3>
+                <h3>{t(f.titre)}</h3>
                 <p className="desc">{t(f.description)}</p>
                 <ul>
                   {f.inclus.map((l, k) => (
@@ -71,7 +71,7 @@ export default function Bains() {
                 </ul>
                 <div className="foot">
                   <div className="prix">
-                    {euros(f.prix)} <small>{t("/ pers.")}</small>
+                    {euros(f.prix, lang)} <small>{t("/ pers.")}</small>
                   </div>
                   <div className="duree">{f.duree}</div>
                 </div>

@@ -7,7 +7,7 @@ import { euros } from "@/lib/format";
 import { Etoile4 } from "./Icons";
 
 export default function Hero() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { openResa, forfaits } = useSite();
   const rituel = forfaits.find((f) => f.id === "rituel")!;
 
@@ -59,7 +59,7 @@ export default function Hero() {
               }}
             >
               <span>
-                {t("RÉSERVER LE RITUEL SIGNATURE")} — {euros(rituel.prix)}
+                {t("RÉSERVER LE RITUEL SIGNATURE")} — {euros(rituel.prix, lang)}
               </span>
             </a>
             <a className="btn ghost" href="#bains" data-mag data-cur>

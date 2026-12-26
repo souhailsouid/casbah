@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { GROUP_MOMENTS, GROUP_TYPES, parseContact } from "@casbah/shared";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
+import { createGroupRequest, isApiConfigured } from "@/lib/api";
+import { suggestEmail } from "@/lib/email-check";
 import Drawer, { Field, Opt } from "./Drawer";
 import { PorteCoche } from "./Icons";
 
@@ -13,9 +16,10 @@ function today(): string {
 }
 
 export default function DevisDrawer() {
-  const { t, b } = useI18n();
+  const { t, q, b, lang } = useI18n();
   const { open, closeDrawer } = useSite();
   const isOpen = open === "devis";
+  const live = isApiConfigured();
 
   const [type, setType] = useState<number | null>(null);
   const [pers, setPers] = useState(10);
@@ -24,7 +28,12 @@ export default function DevisDrawer() {
   const [moment, setMoment] = useState<number | null>(null);
   const [nom, setNom] = useState("");
   const [contact, setContact] = useState("");
+  const [website, setWebsite] = useState("");
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** Clé d'idempotence : la même tant que l'envoi n'a pas réussi (pas de doublon si l'on reclique). */
+  const idemKey = useRef("");
 
   /** « 2027-01-16 » → « sam 16 janv. 2027 » dans la langue du site. */
   const dateLabel = (iso: string) => {
@@ -34,6 +43,42 @@ export default function DevisDrawer() {
   };
 
   const ok = type !== null && repas !== null && nom.trim().length > 1 && contact.trim().length > 5;
+  const suggestion = contact.includes("@") ? suggestEmail(contact) : null;
+
+  const submit = async () => {
+    if (!ok || busy) return;
+    setError(null);
+    if (!parseContact(contact)) {
+      setError(b.errContact);
+      return;
+    }
+    if (!live) {
+      setDone(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      if (!idemKey.current) idemKey.current = crypto.randomUUID();
+      await createGroupRequest({
+        type: GROUP_TYPES[type!]!,
+        persons: pers,
+        repas: repas === 0,
+        date: date || undefined,
+        moment: moment !== null ? GROUP_MOMENTS[moment] : undefined,
+        name: nom.trim(),
+        contact: contact.trim(),
+        locale: lang,
+        idempotencyKey: idemKey.current,
+        website: website || undefined,
+      });
+      idemKey.current = "";
+      setDone(true);
+    } catch {
+      setError(b.errGeneric);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const close = () => {
     closeDrawer();
@@ -46,6 +91,7 @@ export default function DevisDrawer() {
       setNom("");
       setContact("");
       setDone(false);
+      setError(null);
     }
   };
 
@@ -59,8 +105,8 @@ export default function DevisDrawer() {
       foot={
         !done && (
           <div className="r-foot">
-            <button className={"btn" + (ok ? "" : " off")} type="button" style={{ flexGrow: 1 }} onClick={() => setDone(true)}>
-              <span>{t("RECEVOIR MON DEVIS SOUS 24 H")}</span>
+            <button className={"btn" + (ok && !busy ? "" : " off")} type="button" style={{ flexGrow: 1 }} disabled={busy} onClick={submit}>
+              <span>{busy ? b.envoiEnCours : t("RECEVOIR MON DEVIS SOUS 24 H")}</span>
             </button>
           </div>
         )
@@ -93,11 +139,11 @@ export default function DevisDrawer() {
             ))}
           </div>
           <div className="r-count">
-            <button type="button" aria-label="Moins de personnes" onClick={() => setPers(Math.max(8, pers - 1))}>
+            <button type="button" aria-label={t("Moins de personnes")} onClick={() => setPers(Math.max(8, pers - 1))}>
               −
             </button>
             <b>{pers}</b>
-            <button type="button" aria-label="Plus de personnes" onClick={() => setPers(Math.min(60, pers + 1))}>
+            <button type="button" aria-label={t("Plus de personnes")} onClick={() => setPers(Math.min(60, pers + 1))}>
               +
             </button>
             <span className="r-hint">{t("personnes (8 minimum pour privatiser)")}</span>
@@ -119,7 +165,19 @@ export default function DevisDrawer() {
           </div>
           <Field id="d-nom" label={t("VOTRE NOM (OU ENTREPRISE / CSE)")} placeholder={t("Prénom Nom — Société")} value={nom} onChange={setNom} />
           <Field id="d-contact" label={t("TÉLÉPHONE OU E-MAIL")} placeholder="06 12 34 56 78" value={contact} onChange={setContact} />
-          <div className="r-hint">{t("Démo — aucune demande réelle n'est envoyée. En production : devis sous 24 h.")}</div>
+          {suggestion && (
+            <button type="button" className="r-suggest" onClick={() => setContact(suggestion)}>
+              {b.emailSuggest} <b>{suggestion}</b>{q}
+            </button>
+          )}
+          {/* Pot de miel : invisible pour les visiteurs, rempli par les robots. */}
+          <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
+          {error && (
+            <div className="r-error" role="alert">
+              {error}
+            </div>
+          )}
+          {!live && <div className="r-hint">{t("Démo — aucune demande réelle n'est envoyée. En production : devis sous 24 h.")}</div>}
         </div>
       )}
     </Drawer>

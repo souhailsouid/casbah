@@ -6,7 +6,7 @@ import { AVIS } from "@/data/site";
 import { Etoile5 } from "./Icons";
 
 export default function Avis() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [i, setI] = useState(0);
   const [tick, setTick] = useState(0); // relance le minuteur après un clic
 
@@ -19,7 +19,7 @@ export default function Avis() {
   return (
     <section id="avis">
       <div className="ctn">
-        <div className="stars" data-rv aria-label="4,8 sur 5">
+        <div className="stars" data-rv aria-label={t("4,8 sur 5")}>
           <Etoile5 />
           <Etoile5 />
           <Etoile5 />
@@ -49,7 +49,7 @@ export default function Avis() {
           ))}
         </div>
         <p className="avis-src" data-rv style={{ "--d": ".3s" } as React.CSSProperties}>
-          <b>4,8 / 5</b> {t("· 312 avis Google")}
+          <b>{lang === "fr" ? "4,8" : "4.8"} / 5</b> {t("· 312 avis Google")}
         </p>
       </div>
     </section>

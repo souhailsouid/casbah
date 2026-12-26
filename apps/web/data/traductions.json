@@ -861,7 +861,7 @@
  ],
  "Supplément de 2,00 € pour les plats à base d'agneau": [
   "€2.00 supplement for lamb dishes",
-  "زيادة 2,00 € لأطباق لحم الغنم"
+  "زيادة 2.00 € لأطباق لحم الغنم"
  ],
  "CUISINE ORIENTALE · PRODUITS DE QUALITÉ": [
   "ORIENTAL CUISINE · QUALITY PRODUCE",
@@ -1042,5 +1042,325 @@
  "OUVRIR LE PLAN": [
   "OPEN THE MAP",
   "افتح الخريطة"
+ ],
+ "CARTE DE FIDÉLITÉ": [
+  "LOYALTY CARD",
+  "بطاقة الوفاء"
+ ],
+ "CRÉER MA CARTE": [
+  "CREATE MY CARD",
+  "إنشاء بطاقتي"
+ ],
+ "L'Entrée aux Bains": [
+  "Baths Entry",
+  "دخول الحمّامات"
+ ],
+ "Le Rituel Signature": [
+  "The Signature Ritual",
+  "الطقس المميّز"
+ ],
+ "L'Évasion Complète": [
+  "The Complete Escape",
+  "الاسترخاء الكامل"
+ ],
+ "Moins de personnes": [
+  "Fewer people",
+  "عدد أقل من الأشخاص"
+ ],
+ "Plus de personnes": [
+  "More people",
+  "عدد أكبر من الأشخاص"
+ ],
+ "4,8 sur 5": [
+  "4.8 out of 5",
+  "4.8 من 5"
+ ],
+ "Après {n} visites : {r}.": [
+  "After {n} visits: {r}.",
+  "عند الزيارة رقم {n}: {r}."
+ ],
+ "Un rituel signature offert": [
+  "A free Signature Ritual",
+  "طقس مميّز مجاني"
+ ],
+ "Une prestation offerte": [
+  "A free treatment",
+  "خدمة مجانية"
+ ],
+ "Une entrée aux bains offerte": [
+  "A free baths entry",
+  "دخول مجاني إلى الحمّامات"
+ ],
+ "La carte de fidélité arrive ": [
+  "The loyalty card is coming ",
+  "بطاقة الوفاء قادمة "
+ ],
+ "bientôt": [
+  "soon",
+  "قريبًا"
+ ],
+ "Revenez nous voir : elle sera ouverte avec le hammam.": [
+  "Come back soon: it will open with the hammam.",
+  "عودوا لزيارتنا: ستُفتح مع الحمّام."
+ ],
+ "DÉCOUVRIR LA CASBAH": [
+  "DISCOVER LA CASBAH",
+  "اكتشف LA CASBAH"
+ ],
+ "Chargement…": [
+  "Loading…",
+  "جارٍ التحميل…"
+ ],
+ "Chargement de votre carte…": [
+  "Loading your card…",
+  "جارٍ تحميل بطاقتكم…"
+ ],
+ "Vous avez déjà une ": [
+  "You already have a ",
+  "لديكم بالفعل "
+ ],
+ "carte": [
+  "card",
+  "بطاقة"
+ ],
+ "Nous venons de vous la renvoyer à ": [
+  "We have just sent it again to ",
+  "لقد أعدنا إرسالها للتو إلى "
+ ],
+ "Ouvrez l'e-mail sur votre téléphone pour la retrouver.": [
+  "Open the email on your phone to find it.",
+  "افتحوا البريد على هاتفكم للعثور عليها."
+ ],
+ "Trop de tentatives, réessayez dans quelques minutes.": [
+  "Too many attempts, please try again in a few minutes.",
+  "محاولات كثيرة، أعيدوا المحاولة بعد بضع دقائق."
+ ],
+ "Inscription impossible pour le moment.": [
+  "Sign-up is not possible right now.",
+  "التسجيل غير ممكن حاليًا."
+ ],
+ "Votre carte de ": [
+  "Your ",
+  "بطاقة "
+ ],
+ "fidélité": [
+  "loyalty card",
+  "الوفاء"
+ ],
+ "Un tampon à chaque visite. Au bout de {n} :": [
+  "One stamp per visit. After {n}:",
+  "ختم عند كل زيارة. عند الختم رقم {n}:"
+ ],
+ "Vous venez de la part d'un ami : vous gagnez tous les deux un tampon à votre première visite.": [
+  "A friend sent you: you will both earn a stamp on your first visit.",
+  "أتيتم من طرف صديق: تكسبان معًا ختمًا عند زيارتكم الأولى."
+ ],
+ "VOTRE PRÉNOM ET NOM": [
+  "YOUR FIRST AND LAST NAME",
+  "الاسم الأول واسم العائلة"
+ ],
+ "E-MAIL (VOTRE CARTE Y SERA ENVOYÉE)": [
+  "EMAIL (YOUR CARD WILL BE SENT THERE)",
+  "البريد الإلكتروني (ستُرسل البطاقة إليه)"
+ ],
+ "M'envoyer un petit rappel par e-mail si je ne suis pas venu depuis {n} semaines (désactivable à tout moment).": [
+  "Send me a short email reminder if I have not visited for {n} weeks (you can turn it off at any time).",
+  "أرسلوا لي تذكيرًا بالبريد إذا لم آتِ منذ {n} أسابيع (يمكن إيقافه في أي وقت)."
+ ],
+ "CRÉATION…": [
+  "CREATING…",
+  "جارٍ الإنشاء…"
+ ],
+ "Nous n'utilisons votre e-mail que pour votre carte. Aucune publicité.": [
+  "We only use your email for your card. No advertising.",
+  "نستخدم بريدكم لبطاقتكم فقط. بلا إعلانات."
+ ],
+ "C'est noté : vous ne recevrez plus de rappels. Votre carte reste active.": [
+  "Noted: you will no longer receive reminders. Your card stays active.",
+  "تم: لن تتلقوا تذكيرات بعد الآن. تبقى بطاقتكم فعّالة."
+ ],
+ "Impossible de charger votre carte pour le moment.": [
+  "Your card cannot be loaded right now.",
+  "تعذّر تحميل بطاقتكم حاليًا."
+ ],
+ "Je t'invite à La Casbah (hammam, spa et restaurant). Avec ce lien, on gagne chacun un tampon sur notre carte de fidélité :": [
+  "Join me at La Casbah (hammam, spa and restaurant). With this link, we each earn a stamp on our loyalty card:",
+  "أدعوك إلى La Casbah (حمّام وسبا ومطعم). بهذا الرابط يكسب كل منا ختمًا على بطاقة الوفاء:"
+ ],
+ "Rappels activés.": [
+  "Reminders on.",
+  "تم تفعيل التذكيرات."
+ ],
+ "Rappels désactivés.": [
+  "Reminders off.",
+  "تم إيقاف التذكيرات."
+ ],
+ "Changement impossible pour le moment.": [
+  "This change is not possible right now.",
+  "التغيير غير ممكن حاليًا."
+ ],
+ "La carte de ": [
+  "Card of ",
+  "بطاقة "
+ ],
+ "{n} récompenses vous attendent : montrez cette carte à l'accueil.": [
+  "{n} rewards are waiting for you: show this card at reception.",
+  "لديكم مكافآت في انتظاركم ({n}): أظهروا هذه البطاقة في الاستقبال."
+ ],
+ "vous attend : montrez cette carte à l'accueil.": [
+  "is waiting for you: show this card at reception.",
+  "في انتظاركم: أظهروا هذه البطاقة في الاستقبال."
+ ],
+ "{n} tampon sur {m}": [
+  "{n} stamp out of {m}",
+  "الأختام: {n} من {m}"
+ ],
+ "{n} tampons sur {m}": [
+  "{n} stamps out of {m}",
+  "الأختام: {n} من {m}"
+ ],
+ "encore {n} avant :": [
+  "{n} more until:",
+  "يتبقى {n} قبل:"
+ ],
+ "À montrer à l'accueil à chaque visite.": [
+  "Show it at reception on every visit.",
+  "تُظهر في الاستقبال عند كل زيارة."
+ ],
+ "Astuce : ajoutez cette page à l'écran d'accueil de votre téléphone (menu Partager → « Sur l'écran d'accueil »).": [
+  "Tip: add this page to your phone's home screen (Share menu → “Add to Home Screen”).",
+  "نصيحة: أضيفوا هذه الصفحة إلى الشاشة الرئيسية لهاتفكم (قائمة المشاركة ← «إضافة إلى الشاشة الرئيسية»)."
+ ],
+ "Parrainez un ami": [
+  "Refer a friend",
+  "ادعُ صديقًا"
+ ],
+ "À sa première visite, vous gagnez chacun un tampon.": [
+  "On their first visit, you each earn a stamp.",
+  "عند زيارته الأولى يكسب كل منكما ختمًا."
+ ],
+ "LIEN COPIÉ": [
+  "LINK COPIED",
+  "تم نسخ الرابط"
+ ],
+ "PARTAGER MON LIEN": [
+  "SHARE MY LINK",
+  "شارك رابطي"
+ ],
+ "Petit rappel par e-mail après {n} semaines sans visite.": [
+  "Short email reminder after {n} weeks without a visit.",
+  "تذكير بالبريد بعد {n} أسابيع دون زيارة."
+ ],
+ "Carte créée": [
+  "Card created",
+  "تم إنشاء البطاقة"
+ ],
+ "Visite · un tampon": [
+  "Visit · one stamp",
+  "زيارة · ختم واحد"
+ ],
+ "Parrainage · un tampon offert": [
+  "Referral · one free stamp",
+  "دعوة صديق · ختم مجاني"
+ ],
+ "Récompense débloquée": [
+  "Reward unlocked",
+  "تم الحصول على مكافأة"
+ ],
+ "Récompense utilisée": [
+  "Reward used",
+  "تم استخدام المكافأة"
+ ],
+ "Correction": [
+  "Correction",
+  "تصحيح"
+ ],
+ "Petit rappel envoyé": [
+  "Reminder sent",
+  "تم إرسال تذكير"
+ ],
+ "{jour} à {heure}": [
+  "{jour} at {heure}",
+  "{jour} الساعة {heure}"
+ ],
+ "Lien incomplet.": [
+  "Incomplete link.",
+  "الرابط غير مكتمل."
+ ],
+ "Ce lien d'annulation n'est plus valide.": [
+  "This cancellation link is no longer valid.",
+  "رابط الإلغاء لم يعد صالحًا."
+ ],
+ "Impossible de charger la réservation.": [
+  "The booking cannot be loaded.",
+  "تعذّر تحميل الحجز."
+ ],
+ "Il est trop tard pour annuler en ligne. Appelez-nous.": [
+  "It is too late to cancel online. Please call us.",
+  "فات أوان الإلغاء عبر الإنترنت. اتصلوا بنا."
+ ],
+ "Cette réservation n'est plus active.": [
+  "This booking is no longer active.",
+  "هذا الحجز لم يعد فعّالًا."
+ ],
+ "Annulation impossible pour le moment.": [
+  "Cancellation is not possible right now.",
+  "الإلغاء غير ممكن حاليًا."
+ ],
+ "Réservation ": [
+  "Booking ",
+  "الحجز "
+ ],
+ "annulée": [
+  "cancelled",
+  "ملغى"
+ ],
+ "Merci de nous avoir prévenus. À bientôt à La Casbah.": [
+  "Thank you for letting us know. See you soon at La Casbah.",
+  "شكرًا لإبلاغنا. إلى اللقاء قريبًا في La Casbah."
+ ],
+ "RÉSERVER UN AUTRE CRÉNEAU": [
+  "BOOK ANOTHER SLOT",
+  "احجز موعدًا آخر"
+ ],
+ "Annuler votre ": [
+  "Cancel your ",
+  "إلغاء "
+ ],
+ "réservation": [
+  "booking",
+  "حجزكم"
+ ],
+ "Nom": [
+  "Name",
+  "الاسم"
+ ],
+ "Rituel": [
+  "Ritual",
+  "الطقس"
+ ],
+ "Date": [
+  "Date",
+  "التاريخ"
+ ],
+ "Personnes": [
+  "People",
+  "الأشخاص"
+ ],
+ "Annulation gratuite jusqu'à {n} h avant le créneau. Passé ce délai, appelez-nous.": [
+  "Free cancellation up to {n} hours before your slot. After that, please call us.",
+  "إلغاء مجاني حتى {n} ساعة قبل الموعد. بعد ذلك، اتصلوا بنا."
+ ],
+ "ANNULATION…": [
+  "CANCELLING…",
+  "جارٍ الإلغاء…"
+ ],
+ "CONFIRMER L'ANNULATION": [
+  "CONFIRM CANCELLATION",
+  "تأكيد الإلغاء"
+ ],
+ "Votre réservation": [
+  "Your booking",
+  "حجزكم"
  ]
 }

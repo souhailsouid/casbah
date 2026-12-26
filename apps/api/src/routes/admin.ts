@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { RESTAURANT_ID, customerMessageSchema, decisionSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
+import { RESTAURANT_ID, customerMessageSchema, decisionSchema, groupStatusSchema, listReservationsQuerySchema, restaurantUpdateSchema, todayIn } from "@casbah/shared";
 import { requireAdmin, requireAuth } from "../infra/auth/auth-middleware.js";
 import { getReservation, listReservations, transition } from "../domain/reservations.js";
+import { setGroupRequestStatus } from "../domain/groupes.js";
 import { getRestaurant, updateRestaurant } from "../domain/restaurant.js";
 import { notificationsFor, notify, sendCustomerMessage } from "../infra/notifications/notify.js";
 
@@ -72,6 +73,11 @@ export async function adminRoutes(app: FastifyInstance) {
     const res = await transition(req.params.id, "no_show", `admin:${req.user!.uid}`);
     return { reservation: res };
   });
+
+  /** Demande de devis traitée, ou remise à traiter (la liste est lue en temps réel dans Firestore). */
+  r.post("/groupes/:id/status", { schema: { params: idParams, body: groupStatusSchema } }, async (req) => ({
+    request: await setGroupRequestStatus(req.params.id, req.body.status),
+  }));
 
   r.get("/restaurant", async () => getRestaurant(true));
 

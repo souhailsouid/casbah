@@ -9,7 +9,7 @@ import Drawer, { Field, Opt, PayMethods, Steps } from "./Drawer";
 import { Cadenas, PorteCoche } from "./Icons";
 
 export default function GiftDrawer() {
-  const { t, b } = useI18n();
+  const { t, q, b, lang } = useI18n();
   const { open, closeDrawer, giftAmt, setGiftAmt, forfaits } = useSite();
   const prixDe = (id: string) => forfaits.find((f) => f.id === id)!.prix;
   const isOpen = open === "gift";
@@ -89,12 +89,12 @@ export default function GiftDrawer() {
             <div className="rstep on">
               <div className="r-q">
                 {t("Quel ")}
-                <em>{t("montant")}</em>&nbsp;?
+                <em>{t("montant")}</em>{q}
               </div>
               <div className="r-opts">
                 {montantsCadeau(forfaits).map(({ montant: m, id, pourDeux }) => {
-                  const nom = forfaits.find((f) => f.id === id)!.titre;
-                  return <Opt key={m} sel={giftAmt === m} onClick={() => setGiftAmt(m)} nom={euros(m)} d={pourDeux ? b.pourDeux(nom) : nom} />;
+                  const nom = t(forfaits.find((f) => f.id === id)!.titre);
+                  return <Opt key={m} sel={giftAmt === m} onClick={() => setGiftAmt(m)} nom={euros(m, lang)} d={pourDeux ? b.pourDeux(nom) : nom} />;
                 })}
               </div>
               <div className="r-hint">{b.reperes(prixDe("entree"), prixDe("rituel"), prixDe("evasion"))}</div>
@@ -104,7 +104,7 @@ export default function GiftDrawer() {
             <div className="rstep on">
               <div className="r-q">
                 {t("Pour ")}
-                <em>{t("qui")}</em>&nbsp;?
+                <em>{t("qui")}</em>{q}
               </div>
               <Field id="g-pour" label={t("POUR")} placeholder={t("Prénom du destinataire")} value={pour} onChange={setPour} />
               <Field id="g-de" label={t("DE LA PART DE")} placeholder={t("Votre prénom")} value={de} onChange={setDe} />
@@ -120,7 +120,7 @@ export default function GiftDrawer() {
               </div>
               <div className="r-paybig">
                 <span>{t("CARTE CADEAU")}</span>
-                <b>{euros(giftAmt)}</b>
+                <b>{euros(giftAmt, lang)}</b>
                 <small>{b.giftDest(pour.trim())}</small>
               </div>
               <PayMethods sel={pay} onSelect={setPay} />

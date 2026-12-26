@@ -1,4 +1,4 @@
-import type { AvailabilityDay, CreateReservationInput, Infos, Menu, Offer } from "@casbah/shared";
+import type { AvailabilityDay, CreateGroupRequestInput, CreateReservationInput, Infos, Menu, Offer } from "@casbah/shared";
 
 /** URL de l'API (NEXT_PUBLIC_API_URL). Absente = le site reste en mode démo (réservations simulées). */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
@@ -47,6 +47,11 @@ export function fetchInfos() {
 
 export function createReservation(body: CreateReservationInput) {
   return request<{ id: string; status: string; depositDue: number; priceTotal: number }>("/reservations", { method: "POST", body: JSON.stringify(body) });
+}
+
+/** Demande de devis groupes / CSE. */
+export function createGroupRequest(body: CreateGroupRequestInput) {
+  return request<{ ok: true }>("/groupes", { method: "POST", body: JSON.stringify(body) });
 }
 
 export interface CancelInfo {

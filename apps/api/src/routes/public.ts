@@ -7,6 +7,7 @@ import {
   addDays,
   availabilityQuerySchema,
   buildAvailability,
+  createGroupRequestSchema,
   createReservationSchema,
   isActive,
   todayIn,
@@ -15,6 +16,8 @@ import {
 import { getDb } from "../infra/firestore/client.js";
 import { currentOffer, getRestaurant } from "../domain/restaurant.js";
 import { cancelByCustomer, createReservation, findByCancelToken } from "../domain/reservations.js";
+import { createGroupRequest } from "../domain/groupes.js";
+import { sendGroupEmailsInBackground } from "../infra/notifications/group-emails.js";
 import { notify } from "../infra/notifications/notify.js";
 
 const cancelParams = z.object({ id: z.string().min(1).max(64), token: z.string().min(16).max(128) });
@@ -91,6 +94,21 @@ export async function publicRoutes(app: FastifyInstance) {
         priceTotal: reservation.priceTotal,
         depositDue: reservation.depositDue,
       });
+    },
+  );
+
+  /** Demande de devis groupes / CSE : enregistrée d'abord, e-mails ensuite (relancés par le cron en cas d'échec). */
+  r.post(
+    "/groupes",
+    { schema: { body: createGroupRequestSchema }, config: { rateLimit: { max: 5, timeWindow: "10 minutes" } } },
+    async (req, reply) => {
+      if (req.body.website) {
+        req.log.warn({ ip: req.ip }, "[groupes] pot de miel");
+        return reply.status(201).send({ ok: true });
+      }
+      const { request, created } = await createGroupRequest(req.body);
+      if (created) sendGroupEmailsInBackground(request);
+      return reply.status(created ? 201 : 200).send({ ok: true });
     },
   );
 

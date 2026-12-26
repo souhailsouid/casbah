@@ -27,7 +27,7 @@ export default function Footer() {
         <div className="foot-grid">
           <div className="foot-col">
             <span className="l">{t("LE LIEU")}</span>
-            <span>{infos.adresse || CONTACT.adresse}</span>
+            <span>{infos.adresse}</span>
             <span>{CONTACT.ville}</span>
             <span>{CONTACT.telephone}</span>
           </div>

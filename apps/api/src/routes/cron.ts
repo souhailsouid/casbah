@@ -4,6 +4,7 @@ import { config } from "../config.js";
 import { confirmedBefore, confirmedOn, pendingBefore, transition } from "../domain/reservations.js";
 import { getRestaurant } from "../domain/restaurant.js";
 import { notify, retryFailed } from "../infra/notifications/notify.js";
+import { retryGroupEmails } from "../infra/notifications/group-emails.js";
 import { runLoyaltyReminders } from "./loyalty.js";
 
 /** Tâches planifiées (Cloud Scheduler). Protégées par un secret partagé, pas par Firebase Auth. */
@@ -38,5 +39,5 @@ export async function cronRoutes(app: FastifyInstance) {
   app.post("/loyalty-reminders", async () => runLoyaltyReminders());
 
   /** Relance des notifications en échec (3 tentatives max). */
-  app.post("/retry-notifications", async () => retryFailed());
+  app.post("/retry-notifications", async () => ({ ...(await retryFailed()), groupRequests: await retryGroupEmails() }));
 }

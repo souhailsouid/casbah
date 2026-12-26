@@ -11,7 +11,7 @@ const MENU_IMG = "menu.jpg?v=2026-12";
 
 /** Tiroir « La carte » : version texte (réglée dans l'admin, page Carte) + menu illustré (public/menu.jpg). */
 export default function CarteDrawer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { open, closeDrawer, lightbox, setLightbox, menu } = useSite();
   const { formule } = menu;
   const isOpen = open === "carte";
@@ -52,7 +52,7 @@ export default function CarteDrawer() {
               <span style={{ fontSize: 14, color: "#24291F" }}>{t(formule.detail)}</span>
               <span style={{ fontSize: 12, fontStyle: "italic", color: "#8A6A24" }}>{t(formule.supplement)}</span>
             </div>
-            <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 32, color: "#16281F", whiteSpace: "nowrap" }}>{prix(formule.prix)}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 32, color: "#16281F", whiteSpace: "nowrap" }}>{prix(formule.prix, lang)}</span>
           </div>
 
           <div className="c-cols">
@@ -69,7 +69,7 @@ export default function CarteDrawer() {
                       {it.note && <i> — {t(it.note)}</i>}
                     </span>
                     <span className="c-dots" />
-                    <b>{prix(it.prix)}</b>
+                    <b>{prix(it.prix, lang)}</b>
                   </div>
                 ))}
               </div>

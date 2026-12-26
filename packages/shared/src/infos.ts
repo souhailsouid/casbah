@@ -1,6 +1,6 @@
 /**
  * Infos pratiques écrites par le marchand (Réglages). Tout est facultatif : une ligne vide n'est pas affichée sur le site.
- * Aucune valeur par défaut volontairement : ces informations doivent venir de l'établissement.
+ * Seule l'adresse a une valeur par défaut (donnée par l'établissement) : le reste doit venir de lui.
  */
 export interface Infos {
   /** Peignoir, serviette, mules : compris ou non. */
@@ -16,8 +16,12 @@ export interface Infos {
   stationnement: string;
 }
 
-export const INFOS_VIDES: Infos = { linge: "", rendezVous: "", massage: "", adresse: "", voiture: "", transports: "", stationnement: "" };
+export const ADRESSE = "2 rue Denis Papin";
+export const VILLE = "77680 Roissy-en-Brie";
+
+export const DEFAULT_INFOS: Infos = { linge: "", rendezVous: "", massage: "", adresse: ADRESSE, voiture: "", transports: "", stationnement: "" };
 
 export function resolveInfos(saved?: Partial<Infos> | null): Infos {
-  return { ...INFOS_VIDES, ...saved };
+  // Une adresse vidée par erreur ne laisse pas le site sans adresse.
+  return { ...DEFAULT_INFOS, ...saved, adresse: saved?.adresse || ADRESSE };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { LoyaltyCard, LoyaltySettings, NotificationLog, Reservation, Restaurant } from "@casbah/shared";
+import type { GroupRequest, LoyaltyCard, LoyaltySettings, NotificationLog, Reservation, Restaurant } from "@casbah/shared";
 import { API_URL, ApiError } from "./api";
 import { getFirebaseAuth } from "./firebase-client";
 
@@ -37,6 +37,8 @@ export const adminApi = {
   noShow: (id: string) => adminFetch<{ reservation: Reservation }>(`/reservations/${id}/no-show`, { method: "POST", body: "{}" }),
   restaurant: () => adminFetch<Restaurant>("/restaurant"),
   updateRestaurant: (patch: Partial<Restaurant>) => adminFetch<Restaurant>("/restaurant", { method: "PUT", body: JSON.stringify(patch) }),
+  groupStatus: (id: string, status: GroupRequest["status"]) =>
+    adminFetch<{ request: GroupRequest }>(`/groupes/${encodeURIComponent(id)}/status`, { method: "POST", body: JSON.stringify({ status }) }),
   loyalty: {
     list: (q = "") => adminFetch<{ items: LoyaltyCard[] }>(`/loyalty/cards${q ? `?q=${encodeURIComponent(q)}` : ""}`),
     get: (id: string) => adminFetch<{ card: LoyaltyCard; settings: LoyaltySettings }>(`/loyalty/cards/${encodeURIComponent(id)}`),

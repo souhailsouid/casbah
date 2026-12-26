@@ -13,6 +13,16 @@ const norm = (s: string) => s.replace(/ /g, " ").trim();
 const PN: Record<string, [string, string]> = {};
 for (const k of Object.keys(P)) PN[norm(k)] = P[k];
 
+/** Remplace {n}, {r}… dans une phrase traduite : fill(t("Encore {n}"), { n: 3 }). */
+export function fill(s: string, vars: Record<string, string | number>): string {
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/** Date longue dans la langue du site (chiffres latins aussi en arabe). */
+export function dateLongue(d: Date, lang: Lang, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }): string {
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-u-nu-latn" : lang === "en" ? "en-GB" : "fr-FR", o).format(d);
+}
+
 /** Textes dynamiques (dates, formulaires, messages) par langue. */
 export type Bundle = {
   jours: string[];
@@ -52,6 +62,8 @@ export type Bundle = {
   errFull: string;
   errDuplicate: string;
   errPhone: string;
+  /** Champ « téléphone ou e-mail » illisible (devis groupes). */
+  errContact: string;
   slotFull: string;
   /** Écran de relecture avant envoi */
   verifier: string;
@@ -78,7 +90,7 @@ const B: Record<Lang, Bundle> = {
       `La carte de ${amt} € pour ${pour}${de ? " (de la part de " + de + ")" : ""} vient d'être envoyée par e-mail (démo) — un PDF élégant, valable 12 mois, à imprimer ou à transférer.`,
     giftDest: (p) => (p ? "Pour " + p + " — envoyée immédiatement par e-mail" : "Envoyée immédiatement par e-mail"),
     devisDone: (t, p, avecRepas) =>
-      `${t} · ${p} personnes · ${avecRepas ? "avec repas" : "sans repas"} — nous revenons vers vous sous 24 h avec une proposition et un devis (démo).`,
+      `${t} · ${p} personnes · ${avecRepas ? "avec repas" : "sans repas"} — nous revenons vers vous sous 24 h avec une proposition et un devis.`,
     espaces: [
       { nom: "Espace Femmes", d: "mar 10h–22h · mer–lun 9h–14h30" },
       { nom: "Espace Hommes", d: "tous les jours 15h–22h · fermé le mardi" },
@@ -104,6 +116,7 @@ const B: Record<Lang, Bundle> = {
     errGeneric: "Envoi impossible pour le moment. Réessayez ou appelez-nous.",
     errFull: "Ce créneau vient de se remplir. Choisissez-en un autre.",
     errDuplicate: "Une demande existe déjà pour ce numéro sur ce créneau.",
+    errContact: "Indiquez un téléphone (06 12 34 56 78) ou un e-mail complet (prenom@gmail.com).",
     errPhone: "Numéro de téléphone illisible (ex. 06 12 34 56 78).",
     slotFull: "COMPLET",
     verifier: "VÉRIFIER",
@@ -138,7 +151,7 @@ const B: Record<Lang, Bundle> = {
       `The €${amt} card for ${pour}${de ? " (from " + de + ")" : ""} has just been sent by e-mail (demo) — an elegant PDF, valid 12 months.`,
     giftDest: (p) => (p ? "For " + p + " — sent instantly by e-mail" : "Sent instantly by e-mail"),
     devisDone: (t, p, avecRepas) =>
-      `${t} · ${p} people · ${avecRepas ? "with meal" : "without meal"} — we will get back to you within 24h with a proposal and a quote (demo).`,
+      `${t} · ${p} people · ${avecRepas ? "with meal" : "without meal"} — we will get back to you within 24h with a proposal and a quote.`,
     espaces: [
       { nom: "Women's area", d: "Tue 10am–10pm · Wed–Mon 9am–2:30pm" },
       { nom: "Men's area", d: "every day 3pm–10pm · closed Tuesdays" },
@@ -164,6 +177,7 @@ const B: Record<Lang, Bundle> = {
     errGeneric: "We could not send your request. Try again or call us.",
     errFull: "This slot just filled up. Please pick another one.",
     errDuplicate: "A request already exists for this number on this slot.",
+    errContact: "Enter a phone number (+33 6 12 34 56 78) or a full email (name@gmail.com).",
     errPhone: "Phone number not recognised (e.g. +33 6 12 34 56 78).",
     slotFull: "FULL",
     verifier: "REVIEW",
@@ -198,7 +212,7 @@ const B: Record<Lang, Bundle> = {
       `بطاقة ${amt} € لـ ${pour}${de ? " (من طرف " + de + ")" : ""} أُرسلت للتو بالبريد الإلكتروني (تجريبي) — PDF أنيق صالح 12 شهرًا.`,
     giftDest: (p) => (p ? "لـ " + p + " — تُرسل فورًا بالبريد الإلكتروني" : "تُرسل فورًا بالبريد الإلكتروني"),
     devisDone: (t, p, avecRepas) =>
-      `${t} · ${p} أشخاص · ${avecRepas ? "مع وجبة" : "بدون وجبة"} — نعود إليكم خلال 24 ساعة بعرض وسعر (تجريبي).`,
+      `${t} · ${p} أشخاص · ${avecRepas ? "مع وجبة" : "بدون وجبة"} — نعود إليكم خلال 24 ساعة بعرض وسعر.`,
     espaces: [
       { nom: "قسم النساء", d: "الثلاثاء 10–22 · الأربعاء–الاثنين 9–14:30" },
       { nom: "قسم الرجال", d: "يوميًا 15–22 · مغلق الثلاثاء" },
@@ -224,6 +238,7 @@ const B: Record<Lang, Bundle> = {
     errGeneric: "تعذّر الإرسال حاليًا. حاول مجددًا أو اتصل بنا.",
     errFull: "امتلأ هذا الموعد للتو. اختر موعدًا آخر.",
     errDuplicate: "يوجد طلب سابق بهذا الرقم على هذا الموعد.",
+    errContact: "أدخل رقم هاتف (+33 6 12 34 56 78) أو بريدًا كاملًا (name@gmail.com).",
     errPhone: "رقم الهاتف غير مقروء (مثال: +33 6 12 34 56 78).",
     slotFull: "ممتلئ",
     verifier: "مراجعة",
@@ -251,6 +266,8 @@ type Ctx = {
   setLang: (l: Lang) => void;
   /** Traduit un texte français (retourne le texte tel quel s'il n'a pas de traduction). */
   t: (fr: string) => string;
+  /** « ? » de la langue : espace insécable en français, « ؟ » en arabe. */
+  q: string;
   b: Bundle;
 };
 
@@ -283,7 +300,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     (fr: string) => {
       if (lang === "fr") return fr;
       const tr = PN[norm(fr)];
-      if (!tr) return fr;
+      if (!tr) {
+        // Texte sans traduction : signalé en développement, affiché en français en ligne.
+        if (process.env.NODE_ENV !== "production" && /\p{L}{2}/u.test(fr)) console.warn(`[i18n] sans traduction : ${fr}`);
+        return fr;
+      }
       const idx = lang === "en" ? 0 : 1;
       const lead = fr.match(/^\s*/)?.[0] ?? "";
       const trail = fr.match(/\s*$/)?.[0] ?? "";
@@ -292,7 +313,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang],
   );
 
-  const value = useMemo<Ctx>(() => ({ lang, setLang, t, b: B[lang] }), [lang, setLang, t]);
+  const value = useMemo<Ctx>(() => ({ lang, setLang, t, q: lang === "fr" ? "\u00a0?" : lang === "ar" ? "؟" : "?", b: B[lang] }), [lang, setLang, t]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

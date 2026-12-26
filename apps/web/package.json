@@ -5,10 +5,10 @@
   "description": "Site vitrine La Casbah + interface marchand (/admin)",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-traductions.mjs && next build",
     "build:artifact": "ASSET_PREFIX=/nx next build && node scripts/prepare-artifact.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"(pas de tests web)\""
+    "test": "node scripts/check-traductions.mjs"
   },
   "dependencies": {
     "@casbah/shared": "workspace:*",

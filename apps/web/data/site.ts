@@ -3,7 +3,7 @@
  * Les prix des bains, horaires et avis sont ceux de la maquette : à valider avec l'établissement.
  */
 
-import { DEFAULT_OFFERS, resolveOffers, type ForfaitId, type Offer } from "@casbah/shared";
+import { DEFAULT_OFFERS, VILLE, resolveOffers, type ForfaitId, type Offer } from "@casbah/shared";
 
 export type { ForfaitId };
 
@@ -59,7 +59,6 @@ export const AVIS = [
 export const INSTAGRAM_URL = "https://www.instagram.com/lacasbah_hammam";
 
 export const CONTACT = {
-  adresse: "[ADRESSE]",
-  ville: "77680 Roissy-en-Brie",
+  ville: VILLE,
   telephone: "[TÉLÉPHONE]",
 };

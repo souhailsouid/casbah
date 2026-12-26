@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GROUP_MAX_PERSONS, GROUP_MIN_PERSONS, GROUP_MOMENTS, GROUP_TYPES } from "./groupes.js";
 import { loyaltySettingsSchema } from "./loyalty.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -146,3 +147,33 @@ export function normalizePhone(raw: string, defaultCountry: "FR" = "FR"): string
   if (defaultCountry === "FR" && /^0[1-9]\d{8}$/.test(digits)) return "+33" + digits.slice(1);
   return null;
 }
+
+/** Champ « téléphone ou e-mail » : reconnaît l'un ou l'autre, null si aucun des deux. */
+export function parseContact(raw: string): { phone: string } | { email: string } | null {
+  const v = raw.trim();
+  if (v.includes("@")) return z.string().email().max(120).safeParse(v).success ? { email: v } : null;
+  const phone = normalizePhone(v);
+  return phone ? { phone } : null;
+}
+
+const realDate = (s: string) => {
+  const d = new Date(`${s}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
+
+export const createGroupRequestSchema = z.object({
+  type: z.enum(GROUP_TYPES),
+  persons: z.number().int().min(GROUP_MIN_PERSONS).max(GROUP_MAX_PERSONS),
+  repas: z.boolean(),
+  date: z.string().regex(DATE_RE).refine(realDate, "Date impossible").optional(),
+  moment: z.enum(GROUP_MOMENTS).optional(),
+  name: z.string().trim().min(2).max(100),
+  contact: z.string().trim().max(120).refine((v) => parseContact(v) !== null, "Téléphone ou e-mail illisible"),
+  locale: z.enum(["fr", "en", "ar"]).default("fr"),
+  idempotencyKey: z.string().uuid(),
+  /** Pot de miel : doit rester vide (rempli par les robots). */
+  website: z.string().max(200).optional(),
+});
+export type CreateGroupRequestInput = z.infer<typeof createGroupRequestSchema>;
+
+export const groupStatusSchema = z.object({ status: z.enum(["new", "done"]) });

@@ -1,4 +1,4 @@
-import { COLLECTIONS, FORFAITS, RESTAURANT_ID, type NotificationChannel, type NotificationEvent, type NotificationLog, type Reservation } from "@casbah/shared";
+import { COLLECTIONS, FORFAITS, RESTAURANT_ID, VILLE, resolveInfos, type NotificationChannel, type NotificationEvent, type NotificationLog, type Reservation } from "@casbah/shared";
 import { getDb } from "../firestore/client.js";
 import { currentOffer, getRestaurant } from "../../domain/restaurant.js";
 import { buildIcs, sendEmail } from "./email.js";
@@ -91,7 +91,7 @@ async function deliver(id: string, log: Stored, r: Reservation): Promise<void> {
                   hour: r.hour,
                   durationMin: FORFAITS[r.forfait].dureeMin,
                   title: `La Casbah — ${currentOffer(r.forfait).titre}`,
-                  location: "La Casbah, 77680 Roissy-en-Brie",
+                  location: `La Casbah, ${resolveInfos(restaurant.infos).adresse}, ${VILLE}`,
                   description: msg.text,
                 }),
               ).toString("base64"),

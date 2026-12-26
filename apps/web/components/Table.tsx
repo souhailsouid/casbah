@@ -7,7 +7,7 @@ import { prix } from "@/lib/format";
 import { Fleche } from "./Icons";
 
 export default function Table() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { openDrawer, menu } = useSite();
   const { formule } = menu;
 
@@ -35,7 +35,7 @@ export default function Table() {
                 <div>{t(formule.detail)}</div>
                 {formule.supplementAccueil && <div style={{ fontSize: 12, marginTop: 4, color: "#8A6A24" }}>{t(formule.supplementAccueil)}</div>}
               </div>
-              <div className="p">{prix(formule.prix)}</div>
+              <div className="p">{prix(formule.prix, lang)}</div>
             </div>
             <button
               type="button"
@@ -59,7 +59,7 @@ export default function Table() {
                   {/vendredi/i.test(section.sousTitre) && <span className="note"> {t("— le vendredi")}</span>}
                 </span>
                 <span className="dots" />
-                <span className="px">{prix(p.prix)}</span>
+                <span className="px">{prix(p.prix, lang)}</span>
               </div>
             ))}
             <div className="foot">

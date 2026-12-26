@@ -1,15 +1,17 @@
 "use client";
 
 import { CONTACT } from "@/data/site";
+import { plage } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 
 /** Horaires jour par jour. `hommes: null` = espace hommes fermé ce jour-là. */
-const F = "9h00 — 14h30";
-const H = "15h00 — 22h00";
-const JOURS: { nom: string; femmes: string; hommes: string | null }[] = [
+type Plage = readonly [number, number];
+const F: Plage = [9, 14.5];
+const H: Plage = [15, 22];
+const JOURS: { nom: string; femmes: Plage; hommes: Plage | null }[] = [
   { nom: "Lundi", femmes: F, hommes: H },
-  { nom: "Mardi", femmes: "10h00 — 22h00", hommes: null },
+  { nom: "Mardi", femmes: [10, 22], hommes: null },
   { nom: "Mercredi", femmes: F, hommes: H },
   { nom: "Jeudi", femmes: F, hommes: H },
   { nom: "Vendredi", femmes: F, hommes: H },
@@ -18,7 +20,7 @@ const JOURS: { nom: string; femmes: string; hommes: string | null }[] = [
 ];
 
 export default function Infos() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { infos } = useSite();
   const acces = [
     { titre: "EN VOITURE", texte: infos.voiture },
@@ -45,7 +47,7 @@ export default function Infos() {
             {JOURS.map((j) => (
               <div className="row" key={j.nom}>
                 <b>{t(j.nom)}</b>
-                <span>{j.femmes}</span>
+                <span>{plage(j.femmes, lang)}</span>
               </div>
             ))}
           </div>
@@ -54,7 +56,7 @@ export default function Infos() {
             {JOURS.map((j) => (
               <div className="row" key={j.nom}>
                 <b>{t(j.nom)}</b>
-                {j.hommes ? <span>{j.hommes}</span> : <span className="ferme">{t("Fermé")}</span>}
+                {j.hommes ? <span>{plage(j.hommes, lang)}</span> : <span className="ferme">{t("Fermé")}</span>}
               </div>
             ))}
           </div>

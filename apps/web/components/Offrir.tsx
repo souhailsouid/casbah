@@ -8,7 +8,7 @@ import { euros } from "@/lib/format";
 import { Porte } from "./Icons";
 
 export default function Offrir() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { giftAmt, setGiftAmt, openDrawer, forfaits } = useSite();
   const [shown, setShown] = useState(giftAmt);
   const giftRef = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ export default function Offrir() {
             <div className="chips" data-rv style={{ "--d": ".3s" } as React.CSSProperties}>
               {montantsCadeau(forfaits).map(({ montant: m }) => (
                 <button key={m} type="button" className={"chip" + (giftAmt === m ? " on" : "")} onClick={() => setGiftAmt(m)}>
-                  {euros(m)}
+                  {euros(m, lang)}
                 </button>
               ))}
             </div>
