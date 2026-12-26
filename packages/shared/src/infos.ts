@@ -16,7 +16,7 @@ export interface Infos {
   stationnement: string;
 }
 
-export const ADRESSE = "2 rue Denis Papin";
+export const ADRESSE = "2A rue Denis Papin";
 export const VILLE = "77680 Roissy-en-Brie";
 
 export const DEFAULT_INFOS: Infos = { linge: "", rendezVous: "", massage: "", adresse: ADRESSE, voiture: "", transports: "", stationnement: "" };

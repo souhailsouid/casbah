@@ -7,7 +7,7 @@ _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au 
 - **Devis groupes / CSE** : le formulaire envoie vraiment la demande (`POST /groupes`, 5 par 10 min et par IP, pot de miel, idempotent). Enregistrée d'abord dans `restaurants/la-casbah/groupRequests`, puis e-mail au restaurant (« Répondre » écrit au client) et accusé de réception au client s'il a donné un e-mail (fr, en, ar). E-mail en échec : relancé par le cron existant (`retry-notifications`), 3 essais au total. Contact contrôlé : téléphone ou e-mail lisible obligatoire.
 - **Admin** : page « Devis » en temps réel, compteur dans la barre, « Marquer traitée ».
 - **Anglais et arabe** : pages fidélité et annulation traduites (elles étaient en français seulement), noms des offres, prix (€18.90), heures (09:00) et « ? » au format de la langue. E-mails de fidélité envoyés dans la langue choisie à l'inscription (cartes déjà créées : français). `apps/web/scripts/check-traductions.mjs` tourne avant chaque construction du site et la refuse s'il manque une traduction. Les textes modifiés dans l'admin restent en français dans les autres langues.
-- **Adresse** : 2 rue Denis Papin, 77680 Roissy-en-Brie (pied de page, section « Nous trouver » avec lien vers le plan, fichier d'agenda des confirmations). Modifiable dans Réglages.
+- **Adresse** : 2A rue Denis Papin (le 2 est Peugeot), 77680 Roissy-en-Brie (pied de page, section « Nous trouver » avec lien vers le plan, fichier d'agenda des confirmations). Modifiable dans Réglages.
 - Vérifié en local (émulateurs) : envoi, doublon, contact illisible, panne d'e-mail puis relance. La carte cadeau reste en démonstration.
 - Demande la mise à jour de l'API (`scripts/deploy-vps.sh deploy`).
 
