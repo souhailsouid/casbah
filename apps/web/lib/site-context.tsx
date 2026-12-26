@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FORFAITS_PAR_DEFAUT, montantsCadeau, toForfaits, type Forfait, type ForfaitId } from "@/data/site";
-import { fetchOffers, isApiConfigured } from "@/lib/api";
+import { DEFAULT_MENU, INFOS_VIDES, resolveInfos, resolveMenu, type Infos, type Menu } from "@casbah/shared";
+import { fetchInfos, fetchMenu, fetchOffers, isApiConfigured } from "@/lib/api";
 
 export type DrawerId = "resa" | "gift" | "devis" | "carte";
 
@@ -20,6 +21,10 @@ type Ctx = {
   setLightbox: (v: boolean) => void;
   /** Les 3 offres (valeurs par défaut, puis celles réglées par le marchand une fois chargées). */
   forfaits: Forfait[];
+  /** La carte du restaurant (carte par défaut, puis celle réglée par le marchand). */
+  menu: Menu;
+  /** Infos pratiques écrites par le marchand (lignes vides = non affichées). */
+  infos: Infos;
 };
 
 const SiteContext = createContext<Ctx | null>(null);
@@ -29,6 +34,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const [forfait, setForfait] = useState<ForfaitId | null>(null);
   const [forfaits, setForfaits] = useState<Forfait[]>(FORFAITS_PAR_DEFAUT);
   const [giftAmt, setGiftAmt] = useState(() => FORFAITS_PAR_DEFAUT.find((f) => f.id === "evasion")!.prix);
+  const [menu, setMenu] = useState<Menu>(DEFAULT_MENU);
+  const [infos, setInfos] = useState<Infos>(INFOS_VIDES);
   const [lightbox, setLightbox] = useState(false);
 
   const openDrawer = useCallback((id: DrawerId) => setOpen(id), []);
@@ -49,6 +56,16 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         setForfaits(next);
         // Le montant de carte cadeau présélectionné suit le prix de l'évasion.
         setGiftAmt((cur) => (montantsCadeau(next).some((m) => m.montant === cur) ? cur : next.find((f) => f.id === "evasion")!.prix));
+      })
+      .catch(() => {});
+    fetchInfos()
+      .then((res) => {
+        if (!cancelled) setInfos(resolveInfos(res.infos));
+      })
+      .catch(() => {});
+    fetchMenu()
+      .then((res) => {
+        if (!cancelled && res.menu) setMenu(resolveMenu(res.menu));
       })
       .catch(() => {});
     return () => {
@@ -76,8 +93,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, [lightbox]);
 
   const value = useMemo<Ctx>(
-    () => ({ open, openDrawer, closeDrawer, forfait, openResa, giftAmt, setGiftAmt, lightbox, setLightbox, forfaits }),
-    [open, openDrawer, closeDrawer, forfait, openResa, giftAmt, lightbox, forfaits],
+    () => ({ open, openDrawer, closeDrawer, forfait, openResa, giftAmt, setGiftAmt, lightbox, setLightbox, forfaits, menu, infos }),
+    [open, openDrawer, closeDrawer, forfait, openResa, giftAmt, lightbox, forfaits, menu, infos],
   );
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
 }

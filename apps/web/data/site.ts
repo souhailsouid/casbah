@@ -1,5 +1,5 @@
 /**
- * Contenu éditorial du site (hors carte du restaurant → voir data/menu.ts).
+ * Contenu éditorial du site (hors carte du restaurant → voir packages/shared/src/menu.ts).
  * Les prix des bains, horaires et avis sont ceux de la maquette : à valider avec l'établissement.
  */
 

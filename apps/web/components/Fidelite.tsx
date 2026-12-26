@@ -42,7 +42,6 @@ export default function Fidelite() {
               {t("Collectionnez les moments de bien-être, nous récompensons votre fidélité.")}
               <br />
               {apres(p.stampsForReward, p.rewardLabel)}
-              {p.referralEnabled ? ` ${t("Et quand un ami vient grâce à vous, un tampon offert à chacun.")}` : ""}
             </p>
           </div>
           <a className="btn ghost" href="fidelite" data-mag data-cur>

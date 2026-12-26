@@ -2,18 +2,18 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { CARTE, FORMULE } from "@/data/menu";
 import { prix } from "@/lib/format";
 import Drawer from "./Drawer";
 import { Agrandir } from "./Icons";
 
 // Chemin relatif (et non « /menu.jpg ») : l'hébergeur artifact ne résout pas les chemins absolus.
-const MENU_IMG = "menu.jpg";
+const MENU_IMG = "menu.jpg?v=2026-12";
 
-/** Tiroir « La carte » : version texte (data/menu.ts) + menu illustré (public/menu.jpg). */
+/** Tiroir « La carte » : version texte (réglée dans l'admin, page Carte) + menu illustré (public/menu.jpg). */
 export default function CarteDrawer() {
   const { t } = useI18n();
-  const { open, closeDrawer, lightbox, setLightbox } = useSite();
+  const { open, closeDrawer, lightbox, setLightbox, menu } = useSite();
+  const { formule } = menu;
   const isOpen = open === "carte";
 
   return (
@@ -48,22 +48,22 @@ export default function CarteDrawer() {
         <div className="c-pane on">
           <div style={{ background: "#F1E8D4", padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <span style={{ fontFamily: "'Marcellus', serif", fontSize: 10, letterSpacing: ".24em", color: "#8A6A24" }}>{t(FORMULE.titre)}</span>
-              <span style={{ fontSize: 14, color: "#24291F" }}>{t(FORMULE.detail)}</span>
-              <span style={{ fontSize: 12, fontStyle: "italic", color: "#8A6A24" }}>{t(FORMULE.supplement)}</span>
+              <span style={{ fontFamily: "'Marcellus', serif", fontSize: 10, letterSpacing: ".24em", color: "#8A6A24" }}>{t(formule.titre)}</span>
+              <span style={{ fontSize: 14, color: "#24291F" }}>{t(formule.detail)}</span>
+              <span style={{ fontSize: 12, fontStyle: "italic", color: "#8A6A24" }}>{t(formule.supplement)}</span>
             </div>
-            <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 32, color: "#16281F", whiteSpace: "nowrap" }}>{prix(FORMULE.prix)}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 32, color: "#16281F", whiteSpace: "nowrap" }}>{prix(formule.prix)}</span>
           </div>
 
           <div className="c-cols">
-            {CARTE.map((sec) => (
+            {menu.sections.filter((sec) => sec.items.length > 0).map((sec) => (
               <div className="c-sec" key={sec.id}>
                 <div className="c-h">
                   {t(sec.titre)}
                   {sec.sousTitre && <i>{t(sec.sousTitre)}</i>}
                 </div>
-                {sec.items.map((it) => (
-                  <div className="c-row" key={it.nom}>
+                {sec.items.map((it, i) => (
+                  <div className="c-row" key={i}>
                     <span>
                       {t(it.nom)}
                       {it.note && <i> — {t(it.note)}</i>}
@@ -72,7 +72,6 @@ export default function CarteDrawer() {
                     <b>{prix(it.prix)}</b>
                   </div>
                 ))}
-                {sec.note && <div className="c-note">{t(sec.note)}</div>}
               </div>
             ))}
           </div>

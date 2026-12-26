@@ -38,7 +38,7 @@ Lance les émulateurs et l'API, puis déroule : disponibilités → demande → 
 
 ## Mettre le menu à jour
 
-Tout le contenu du restaurant est dans `apps/web/data/menu.ts` (formule, sélection d'accueil, carte complète).
+Le marchand modifie la carte dans l'admin (page « Carte ») ; la carte par défaut est dans `packages/shared/src/menu.ts` (formule, sélection d'accueil, carte complète).
 Les 3 offres des bains (titre, description, prix, caractéristiques) et les horaires se règlent dans `/admin/reglages` ; valeurs par défaut dans `packages/shared/src/constants.ts` (`DEFAULT_OFFERS`).
 Le menu illustré est `apps/web/public/menu.jpg`. Les traductions EN/AR sont dans `apps/web/data/traductions.json`.
 

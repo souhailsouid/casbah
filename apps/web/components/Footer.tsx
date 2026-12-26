@@ -7,7 +7,7 @@ import { Losange } from "./Icons";
 
 export default function Footer() {
   const { t } = useI18n();
-  const { openDrawer, openResa } = useSite();
+  const { openDrawer, openResa, infos } = useSite();
 
   return (
     <footer>
@@ -27,7 +27,7 @@ export default function Footer() {
         <div className="foot-grid">
           <div className="foot-col">
             <span className="l">{t("LE LIEU")}</span>
-            <span>{CONTACT.adresse}</span>
+            <span>{infos.adresse || CONTACT.adresse}</span>
             <span>{CONTACT.ville}</span>
             <span>{CONTACT.telephone}</span>
           </div>

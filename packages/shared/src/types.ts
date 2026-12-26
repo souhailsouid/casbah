@@ -114,6 +114,10 @@ export interface Restaurant {
   settings: RestaurantSettings;
   /** Les 3 offres de la page d'accueil (absent = offres par défaut). */
   offers?: Offer[];
+  /** Carte du restaurant (absent = carte par défaut). */
+  menu?: import("./menu.js").Menu;
+  /** Infos pratiques (linge, rendez-vous, massage, accès) ; absent = rien d'affiché. */
+  infos?: import("./infos.js").Infos;
   /** Carte de fidélité (absent = réglages par défaut, programme fermé). */
   loyalty?: import("./loyalty.js").LoyaltySettings;
   createdAt: string;

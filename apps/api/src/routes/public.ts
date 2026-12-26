@@ -52,6 +52,20 @@ export async function publicRoutes(app: FastifyInstance) {
     return { offers };
   });
 
+  /** La carte du restaurant, réglée par le marchand. */
+  r.get("/menu", async (_req, reply) => {
+    const { menu } = await getRestaurant();
+    reply.header("Cache-Control", "public, max-age=60");
+    return { menu };
+  });
+
+  /** Infos pratiques (linge, rendez-vous, massage, accès). */
+  r.get("/infos", async (_req, reply) => {
+    const { infos } = await getRestaurant();
+    reply.header("Cache-Control", "public, max-age=60");
+    return { infos };
+  });
+
   /** Création d'une demande. Rate-limitée par IP, idempotente, pot de miel. */
   r.post(
     "/reservations",

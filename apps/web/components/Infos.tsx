@@ -1,6 +1,8 @@
 "use client";
 
+import { CONTACT } from "@/data/site";
 import { useI18n } from "@/lib/i18n";
+import { useSite } from "@/lib/site-context";
 
 /** Horaires jour par jour. `hommes: null` = espace hommes fermé ce jour-là. */
 const F = "9h00 — 14h30";
@@ -17,6 +19,13 @@ const JOURS: { nom: string; femmes: string; hommes: string | null }[] = [
 
 export default function Infos() {
   const { t } = useI18n();
+  const { infos } = useSite();
+  const acces = [
+    { titre: "EN VOITURE", texte: infos.voiture },
+    { titre: "EN TRANSPORTS", texte: infos.transports },
+    { titre: "OÙ SE GARER", texte: infos.stationnement },
+  ].filter((x) => x.texte);
+  const plan = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${infos.adresse}, ${CONTACT.ville}`)}`;
   return (
     <section id="infos">
       <div className="ctn">
@@ -61,6 +70,36 @@ export default function Infos() {
             </div>
           </div>
         </div>
+        {(infos.adresse || acces.length > 0) && (
+          <div className="acces" id="acces">
+            <h3>
+              {t("Nous ")}
+              <em>{t("trouver")}</em>.
+            </h3>
+            {infos.adresse && (
+              <div className="acces-adresse">
+                <address>
+                  {infos.adresse}
+                  <br />
+                  {CONTACT.ville}
+                </address>
+                <a className="btn ghost" href={plan} target="_blank" rel="noopener noreferrer" data-cur>
+                  <span>{t("OUVRIR LE PLAN")}</span>
+                </a>
+              </div>
+            )}
+            {acces.length > 0 && (
+              <dl className="bains-details">
+                {acces.map((x) => (
+                  <div key={x.titre}>
+                    <dt>{t(x.titre)}</dt>
+                    <dd>{t(x.texte)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        )}
         <p className="demo-note">{t("Site de démonstration — prix, avis et horaires fictifs, à valider avec l'établissement.")}</p>
       </div>
     </section>

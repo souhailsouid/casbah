@@ -7,7 +7,12 @@ import { euros } from "@/lib/format";
 
 export default function Bains() {
   const { t } = useI18n();
-  const { openResa, forfaits } = useSite();
+  const { openResa, forfaits, infos } = useSite();
+  const details = [
+    { titre: "PEIGNOIR, SERVIETTE & MULES", texte: infos.linge },
+    { titre: "RENDEZ-VOUS", texte: infos.rendezVous },
+    { titre: "LE MASSAGE", texte: infos.massage },
+  ].filter((x) => x.texte);
 
   return (
     <>
@@ -73,6 +78,16 @@ export default function Bains() {
               </article>
             ))}
           </div>
+          {details.length > 0 && (
+            <dl className="bains-details">
+              {details.map((x) => (
+                <div key={x.titre}>
+                  <dt>{t(x.titre)}</dt>
+                  <dd>{t(x.texte)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <p className="bains-note" data-rv>
             {t("Massages & soins à la carte sur place — gommage 15 €, massage relaxant à partir de 35 €.")}
           </p>

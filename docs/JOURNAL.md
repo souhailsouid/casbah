@@ -2,6 +2,13 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 26 décembre 2026 — Carte modifiable dans l'admin, infos pratiques et accès
+
+- **Carte** : mise à jour d'après le nouveau menu imprimé (« Chorba de Mima », « Brick cigare » 3 pièces sans mention de garniture ; prix inchangés), image `public/menu.jpg` remplacée. Nouvelle page admin « Carte » : noms, descriptions, prix, ajout, retrait, ordre, choix des plats montrés sur l'accueil, formule déjeuner. Enregistrée dans `restaurants/la-casbah.menu`, lue par `GET /menu` ; carte par défaut dans `packages/shared/src/menu.ts` (remplace `apps/web/data/menu.ts`).
+- **Infos pratiques** (Réglages) : linge compris ou non, rendez-vous, type de massage, adresse, voiture, transports, stationnement. `restaurants/la-casbah.infos`, `GET /infos`. Aucun texte par défaut : une ligne vide n'est pas affichée. Lien vers le plan (pas de carte intégrée, donc pas de cookies tiers).
+- **Fidélité** : phrase sur le parrainage retirée du bandeau d'accueil ; le parrainage lui-même fonctionne toujours.
+- **À savoir** : l'image du menu illustré ne suit pas les changements faits dans l'admin. Les textes écrits par le marchand ne sont pas traduits. Demande la mise à jour de l'API (`scripts/deploy-vps.sh deploy`).
+
 ## 22 décembre 2026 — Retouches de textes de l'accueil, horaires jour par jour
 
 - Bouton du haut de page : réserve le Rituel Signature (et non plus l'Évasion), prix lu dans les offres.

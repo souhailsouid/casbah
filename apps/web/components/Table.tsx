@@ -2,13 +2,14 @@
 
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
-import { FORMULE, SPECIALITES_APERCU } from "@/data/menu";
+import { selectionAccueil } from "@casbah/shared";
 import { prix } from "@/lib/format";
 import { Fleche } from "./Icons";
 
 export default function Table() {
   const { t } = useI18n();
-  const { openDrawer } = useSite();
+  const { openDrawer, menu } = useSite();
+  const { formule } = menu;
 
   return (
     <section id="table">
@@ -30,11 +31,11 @@ export default function Table() {
             </div>
             <div className="formule" data-rv style={{ "--d": ".3s" } as React.CSSProperties}>
               <div className="l">
-                <small>{t(FORMULE.titre)}</small>
-                <div>{t(FORMULE.detail)}</div>
-                <div style={{ fontSize: 12, marginTop: 4, color: "#8A6A24" }}>{t("Plats à base d'agneau + 2 euros")}</div>
+                <small>{t(formule.titre)}</small>
+                <div>{t(formule.detail)}</div>
+                {formule.supplementAccueil && <div style={{ fontSize: 12, marginTop: 4, color: "#8A6A24" }}>{t(formule.supplementAccueil)}</div>}
               </div>
-              <div className="p">{prix(FORMULE.prix)}</div>
+              <div className="p">{prix(formule.prix)}</div>
             </div>
             <button
               type="button"
@@ -51,11 +52,11 @@ export default function Table() {
           </div>
           <div className="carte" data-rv style={{ "--d": ".2s" } as React.CSSProperties}>
             <div className="head">{t("NOS SPÉCIALITÉS")}</div>
-            {SPECIALITES_APERCU.map((p) => (
-              <div className="plat" data-cur key={p.nom}>
+            {selectionAccueil(menu).map(({ item: p, section }, i) => (
+              <div className="plat" data-cur key={i}>
                 <span className="n">
                   {t(p.nom)}
-                  {p.note && <span className="note"> {t(p.note)}</span>}
+                  {/vendredi/i.test(section.sousTitre) && <span className="note"> {t("— le vendredi")}</span>}
                 </span>
                 <span className="dots" />
                 <span className="px">{prix(p.prix)}</span>

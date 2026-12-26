@@ -81,6 +81,48 @@ export const offersSchema = z
   .length(3)
   .refine((list) => new Set(list.map((o) => o.id)).size === 3, "Une offre par identifiant attendue");
 
+/** Prix en euros, au centime. */
+const menuPriceSchema = z
+  .number()
+  .min(0)
+  .max(999)
+  .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Prix au centime attendu");
+
+export const menuSchema = z.object({
+  formule: z.object({
+    titre: z.string().trim().min(1).max(60),
+    detail: z.string().trim().max(120),
+    prix: menuPriceSchema,
+    supplement: z.string().trim().max(120),
+    supplementAccueil: z.string().trim().max(120),
+  }),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(40),
+        titre: z.string().trim().min(1).max(60),
+        sousTitre: z.string().trim().max(140),
+        items: z
+          .array(z.object({ nom: z.string().trim().min(1).max(80), prix: menuPriceSchema, note: z.string().trim().max(140), accueil: z.boolean() }))
+          .max(40),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+const infoLine = z.string().trim().max(240);
+
+export const infosSchema = z.object({
+  linge: infoLine,
+  rendezVous: infoLine,
+  massage: infoLine,
+  adresse: z.string().trim().max(120),
+  voiture: infoLine,
+  transports: infoLine,
+  stationnement: infoLine,
+});
+
 export const restaurantUpdateSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   phone: z.string().trim().regex(E164_RE).optional(),
@@ -88,6 +130,8 @@ export const restaurantUpdateSchema = z.object({
   notifyWhatsapp: z.string().trim().regex(E164_RE).optional().or(z.literal("")),
   settings: settingsSchema.optional(),
   offers: offersSchema.optional(),
+  menu: menuSchema.optional(),
+  infos: infosSchema.optional(),
   loyalty: loyaltySettingsSchema.optional(),
 });
 

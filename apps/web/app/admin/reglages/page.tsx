@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DEFAULT_LOYALTY, OFFER_MAX_FEATURES, OFFER_MIN_FEATURES, resolveOffers, type Espace, type LoyaltySettings, type Offer, type Restaurant, type RestaurantSettings } from "@casbah/shared";
+import { DEFAULT_LOYALTY, OFFER_MAX_FEATURES, OFFER_MIN_FEATURES, resolveInfos, resolveOffers, type Espace, type Infos, type LoyaltySettings, type Offer, type Restaurant, type RestaurantSettings } from "@casbah/shared";
 import { adminApi } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { useToast } from "@/components/admin/AdminShell";
@@ -44,6 +44,16 @@ function TimeSelect({ value, onChange, label }: { value: number; onChange: (v: n
   );
 }
 
+const INFOS_CHAMPS: { k: keyof Infos; l: string; ex: string; max: number }[] = [
+  { k: "linge", l: "Peignoir, serviette et mules", ex: "Indiquez s'ils sont compris, en location ou à apporter", max: 240 },
+  { k: "rendezVous", l: "Avec ou sans rendez-vous", ex: "Indiquez quels soins demandent un rendez-vous", max: 240 },
+  { k: "massage", l: "Type de massage", ex: "Dos, corps, galets chauds…", max: 240 },
+  { k: "adresse", l: "Adresse (numéro et rue)", ex: "La ville est ajoutée automatiquement", max: 120 },
+  { k: "voiture", l: "Venir en voiture", ex: "Axe principal, sortie, repère", max: 240 },
+  { k: "transports", l: "Venir en transports", ex: "Ligne, arrêt, temps à pied", max: 240 },
+  { k: "stationnement", l: "Où se garer", ex: "Parking, places dans la rue", max: 240 },
+];
+
 const OFFER_LABELS: Record<Offer["id"], string> = { entree: "OFFRE N° I", rituel: "OFFRE N° II · LE PLUS CHOISI", evasion: "OFFRE N° III" };
 
 /** Offres de la page d'accueil, horaires, capacités, fermetures, coordonnées de notification. */
@@ -53,6 +63,7 @@ export default function ReglagesPage() {
   const [s, setS] = useState<RestaurantSettings | null>(null);
   const [l, setL] = useState<LoyaltySettings>(DEFAULT_LOYALTY);
   const [o, setO] = useState<Offer[]>(resolveOffers());
+  const [infos, setInfos] = useState<Infos>(resolveInfos());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -64,6 +75,7 @@ export default function ReglagesPage() {
         setS(x.settings);
         setL({ ...DEFAULT_LOYALTY, ...(x.loyalty ?? {}) });
         setO(resolveOffers(x.offers));
+        setInfos(resolveInfos(x.infos));
       })
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -99,12 +111,13 @@ export default function ReglagesPage() {
     }
     setBusy(true);
     try {
-      const updated = await adminApi.updateRestaurant({ name: r.name, phone: r.phone || undefined, notifyEmail: r.notifyEmail, notifyWhatsapp: r.notifyWhatsapp ?? "", settings: s, loyalty: l, offers });
+      const updated = await adminApi.updateRestaurant({ name: r.name, phone: r.phone || undefined, notifyEmail: r.notifyEmail, notifyWhatsapp: r.notifyWhatsapp ?? "", settings: s, loyalty: l, offers, infos });
       setR(updated);
       setS(updated.settings);
       setL({ ...DEFAULT_LOYALTY, ...(updated.loyalty ?? {}) });
       if (updated.offers) setO(resolveOffers(updated.offers));
-      toast(updated.offers ? "Réglages enregistrés." : "Réglages enregistrés, sauf les offres : le serveur doit d'abord être mis à jour.");
+      if (updated.infos) setInfos(resolveInfos(updated.infos));
+      toast(updated.infos ? "Réglages enregistrés." : "Réglages enregistrés, sauf les infos pratiques : le serveur doit d'abord être mis à jour.");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Enregistrement impossible.");
     } finally {
@@ -190,6 +203,19 @@ export default function ReglagesPage() {
                 )}
               </div>
             </fieldset>
+          ))}
+        </div>
+      </div>
+
+      <div className="adm-card">
+        <h2>INFOS PRATIQUES</h2>
+        <p className="muted">Les trois premières lignes s'affichent sous les offres, les autres sous les horaires. Une ligne vide n'apparaît pas sur le site.</p>
+        <div className="adm-sec-h">
+          {INFOS_CHAMPS.map((c) => (
+            <label className="adm-field" key={c.k}>
+              {c.l}
+              <input value={infos[c.k]} maxLength={c.max} placeholder={c.ex} onChange={(e) => setInfos({ ...infos, [c.k]: e.target.value })} />
+            </label>
           ))}
         </div>
       </div>

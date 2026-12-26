@@ -1,4 +1,4 @@
-import { COLLECTIONS, DEFAULT_OFFERS, DEFAULT_SETTINGS, RESTAURANT_ID, resolveOffers, type ForfaitId, type Offer, type Restaurant, type RestaurantSettings } from "@casbah/shared";
+import { COLLECTIONS, DEFAULT_OFFERS, DEFAULT_SETTINGS, RESTAURANT_ID, resolveInfos, resolveMenu, resolveOffers, type ForfaitId, type Offer, type Restaurant, type RestaurantSettings } from "@casbah/shared";
 import { getDb } from "../infra/firestore/client.js";
 
 const CACHE_TTL_MS = 60_000;
@@ -14,7 +14,7 @@ export async function getRestaurant(force = false): Promise<Restaurant> {
   let value: Restaurant;
   if (snap.exists) {
     const data = snap.data() as Omit<Restaurant, "id">;
-    value = { id: RESTAURANT_ID, ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings }, offers: resolveOffers(data.offers) };
+    value = { id: RESTAURANT_ID, ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings }, offers: resolveOffers(data.offers), menu: resolveMenu(data.menu), infos: resolveInfos(data.infos) };
   } else {
     value = {
       id: RESTAURANT_ID,
@@ -22,10 +22,12 @@ export async function getRestaurant(force = false): Promise<Restaurant> {
       notifyEmail: process.env.MERCHANT_EMAIL ?? "contact@example.com",
       settings: DEFAULT_SETTINGS,
       offers: DEFAULT_OFFERS,
+      menu: resolveMenu(),
+      infos: resolveInfos(),
       createdAt: new Date().toISOString(),
     };
-    // Les offres ne sont écrites en base que lorsque le marchand les modifie.
-    const { id: _id, offers: _offers, ...doc } = value;
+    // Les offres, la carte et les infos ne sont écrites en base que lorsque le marchand les modifie.
+    const { id: _id, offers: _offers, menu: _menu, infos: _infos, ...doc } = value;
     await ref.set(doc);
   }
   cache = { value, expiresAt: Date.now() + CACHE_TTL_MS };

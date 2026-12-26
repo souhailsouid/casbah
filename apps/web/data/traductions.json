@@ -787,17 +787,9 @@
   "Mechouia salad",
   "سلطة مشوية"
  ],
- "Chorba": [
-  "Chorba soup",
-  "شوربة"
- ],
  "Brick cigare": [
   "Cigar brick",
   "بريك سيجار"
- ],
- "viande hachée ou fromage · 4 pièces": [
-  "minced meat or cheese · 4 pieces",
-  "لحم مفروم أو جبن · 4 قطع"
  ],
  "Tagine d'agneau aux pruneaux et amandes": [
   "Lamb tagine with prunes and almonds",
@@ -1006,5 +998,49 @@
  "Collectionnez les moments de bien-être, nous récompensons votre fidélité.": [
   "Collect moments of well-being — we reward your loyalty.",
   "اجمعوا لحظات الراحة، ونحن نكافئ وفاءكم."
+ ],
+ "Chorba de Mima": [
+  "Mima's chorba soup",
+  "شوربة ميما"
+ ],
+ "3 pièces": [
+  "3 pieces",
+  "3 قطع"
+ ],
+ "PEIGNOIR, SERVIETTE & MULES": [
+  "ROBE, TOWEL & SLIPPERS",
+  "الروب والمنشفة والخف"
+ ],
+ "RENDEZ-VOUS": [
+  "APPOINTMENTS",
+  "المواعيد"
+ ],
+ "LE MASSAGE": [
+  "THE MASSAGE",
+  "التدليك"
+ ],
+ "EN VOITURE": [
+  "BY CAR",
+  "بالسيارة"
+ ],
+ "EN TRANSPORTS": [
+  "BY PUBLIC TRANSPORT",
+  "بالنقل العام"
+ ],
+ "OÙ SE GARER": [
+  "WHERE TO PARK",
+  "أين تركنون السيارة"
+ ],
+ "Nous ": [
+  "How to ",
+  "كيف "
+ ],
+ "trouver": [
+  "find us",
+  "تجدوننا"
+ ],
+ "OUVRIR LE PLAN": [
+  "OPEN THE MAP",
+  "افتح الخريطة"
  ]
 }

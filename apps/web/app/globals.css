@@ -453,6 +453,16 @@ h2 em { font-style: italic; color: var(--or); }
 .info .row span { color: var(--creme-2); font-variant-numeric: tabular-nums; }
 .info .row span.ferme { color: var(--terre); font-weight: 600; }
 .info .ferme { color: var(--terre); font-weight: 600; font-size: 13.5px; letter-spacing: .04em; }
+.bains-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin-top: 34px; }
+.bains-details > div { border-top: 1px solid rgba(201,164,92,.35); padding-top: 16px; }
+.bains-details dt { font-family: "Marcellus", serif; font-size: 11px; letter-spacing: .24em; color: var(--or); margin-bottom: 8px; }
+.bains-details dd { font-size: 14.5px; line-height: 1.6; color: var(--creme); overflow-wrap: anywhere; }
+.acces { margin-top: 64px; }
+.acces h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: clamp(28px, 3.2vw, 40px); color: var(--sable); }
+.acces h3 em { font-style: italic; color: var(--or); }
+.acces-adresse { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-top: 18px; }
+.acces-adresse address { font-style: normal; font-size: 16.5px; line-height: 1.6; color: var(--creme); }
+html[dir="rtl"] .bains-details dt { font-family: "Tajawal", sans-serif; }
 .demo-note { margin-top: 44px; text-align: center; font-size: 12px; letter-spacing: .1em; color: rgba(241,232,212,.35); font-style: italic; }
 
 /* ---------- footer ---------- */
