@@ -62,6 +62,13 @@ export async function publicRoutes(app: FastifyInstance) {
     return { menu };
   });
 
+  /** Tarifs et formules (spa, soins, salon), réglés par le marchand. */
+  r.get("/tarifs", async (_req, reply) => {
+    const { tarifs } = await getRestaurant();
+    reply.header("Cache-Control", "public, max-age=60");
+    return { tarifs };
+  });
+
   /** Infos pratiques (linge, rendez-vous, massage, accès). */
   r.get("/infos", async (_req, reply) => {
     const { infos } = await getRestaurant();

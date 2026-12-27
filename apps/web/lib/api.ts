@@ -1,4 +1,4 @@
-import type { AvailabilityDay, CreateGroupRequestInput, CreateReservationInput, Infos, Menu, Offer } from "@casbah/shared";
+import type { AvailabilityDay, CreateGroupRequestInput, CreateReservationInput, Infos, Menu, Offer, Tarifs } from "@casbah/shared";
 
 /** URL de l'API (NEXT_PUBLIC_API_URL). Absente = le site reste en mode démo (réservations simulées). */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
@@ -33,6 +33,11 @@ export function fetchAvailability(espace: "femmes" | "hommes", days = 12) {
 /** Les 3 offres réglées par le marchand (absent sur une ancienne API : le site garde ses valeurs par défaut). */
 export function fetchOffers() {
   return request<{ offers: Offer[] }>("/offers");
+}
+
+/** Tarifs et formules réglés par le marchand (même repli que les offres). */
+export function fetchTarifs() {
+  return request<{ tarifs: Tarifs }>("/tarifs");
 }
 
 /** La carte réglée par le marchand (même repli que les offres). */

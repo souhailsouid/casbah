@@ -29,7 +29,7 @@ for (const f of composants) for (const m of lire(f).matchAll(/\b(?:nom|titre): "
 for (const f of pages) for (const m of lire(f).matchAll(/"(\p{Lu}[^"\\\n]* [^"\\\n]*)"/gu)) if (m[1] !== "La Casbah") verifier(m[1], f);
 
 const textes = (v) => (typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(textes) : v && typeof v === "object" ? Object.entries(v).filter(([k]) => k !== "id").flatMap(([, x]) => textes(x)) : []);
-for (const nom of ["DEFAULT_OFFERS", "DEFAULT_MENU"]) {
+for (const nom of ["DEFAULT_OFFERS", "DEFAULT_MENU", "DEFAULT_TARIFS"]) {
   if (!shared[nom]) throw new Error(`${nom} introuvable dans @casbah/shared`);
   for (const s of textes(shared[nom])) verifier(s, nom);
 }

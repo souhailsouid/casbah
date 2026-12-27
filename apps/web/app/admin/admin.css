@@ -93,18 +93,33 @@
 .adm-field input:focus { border-color: var(--or); }
 .adm-field input[aria-invalid="true"] { border-color: #e2a08f; }
 .adm-plat { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 92px auto auto; gap: 10px 12px; align-items: end; padding: 12px 0; border-top: 1px solid rgba(201,164,92,.14); }
-.adm-plat .home { display: flex; align-items: center; gap: 7px; min-height: 40px; font-size: 12.5px; color: var(--creme); cursor: pointer; white-space: nowrap; }
-.adm-plat .home input { accent-color: var(--or); width: 16px; height: 16px; }
-.adm-plat .tools { display: flex; gap: 6px; }
-.adm-plat .tools button { width: 36px; height: 40px; background: none; border: 1px solid rgba(201,164,92,.3); color: var(--or); font-size: 16px; line-height: 1; cursor: pointer; }
-.adm-plat .tools button:disabled { opacity: .3; cursor: not-allowed; }
-.adm-plat .tools button:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
+.adm-plat .home, .adm-ligne .home { display: flex; align-items: center; gap: 7px; min-height: 40px; font-size: 12.5px; color: var(--creme); cursor: pointer; white-space: nowrap; }
+.adm-plat .home input, .adm-ligne .home input { accent-color: var(--or); width: 16px; height: 16px; }
+.adm-plat .tools, .adm-ligne .tools { display: flex; gap: 6px; }
+.adm-plat .tools button, .adm-ligne .tools button { width: 36px; height: 40px; background: none; border: 1px solid rgba(201,164,92,.3); color: var(--or); font-size: 16px; line-height: 1; cursor: pointer; }
+.adm-plat .tools button:disabled, .adm-ligne .tools button:disabled { opacity: .3; cursor: not-allowed; }
+.adm-plat .tools button:focus-visible, .adm-ligne .tools button:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
+/* tarifs et formules */
+.adm-ligne { display: grid; grid-template-columns: minmax(0, 1fr) 92px 74px auto; gap: 10px 12px; align-items: end; padding: 12px 0; border-top: 1px solid rgba(201,164,92,.14); }
+.adm-ligne.titre { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-ligne.titre input { color: var(--or-2); }
+.adm-formule { grid-template-columns: minmax(0, 1fr) 92px auto; }
+.adm-formule .w { grid-column: 1 / -1; }
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.adm-adds { display: flex; flex-wrap: wrap; gap: 10px; }
+.adm-link { background: none; border: 0; color: var(--or-2); font-family: "Figtree", sans-serif; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
+.adm-link:focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
 .adm-save { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0; background: var(--noir); border-top: 1px solid rgba(201,164,92,.18); }
 @media (max-width: 760px) {
   .adm-plat { grid-template-columns: minmax(0, 1fr) auto; }
   .adm-plat .w { grid-column: 1 / -1; }
   .adm-plat .p { max-width: 130px; }
   .adm-plat .tools { grid-column: 1 / -1; }
+  .adm-ligne { grid-template-columns: minmax(0, 130px) auto 1fr; }
+  .adm-ligne > .adm-field:first-child { grid-column: 1 / -1; }
+  .adm-ligne.titre { grid-template-columns: minmax(0, 1fr); }
+  .adm-formule { grid-template-columns: minmax(0, 1fr); }
+  .adm-formule .p { max-width: 130px; }
 }
 .adm-toast { position: fixed; bottom: 22px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--or); color: var(--noir); padding: 12px 20px; font-size: 13px; font-weight: 600; letter-spacing: .06em; z-index: 50; }
 .adm-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

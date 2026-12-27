@@ -2,6 +2,15 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 27 décembre 2026 — Section « Tarifs et formules », modifiable dans l'admin
+
+- **Site** : nouvelle section après « Les Bains » (`components/Tarifs.tsx`), lien « Tarifs » dans les menus et le pied de page, en français, anglais et arabe.
+- **Prix d'exemple** : la capture fournie ne donnait que la mise en forme ; ses prix sont affichés à titre d'exemple, à remplacer par l'établissement (`DEFAULT_TARIFS`, `packages/shared/src/tarifs.ts`). Là où ils recoupent l'offre en ligne, c'est elle qui prime : accès 29 €, bains et gommage 40 € (Rituel Signature), gommage 15 €, massage à partir de 35 €, bain froid et non jacuzzi.
+- **Admin** : page « Tarifs » : ajouter, modifier, supprimer et déplacer formules, rubriques, lignes et intertitres ; case « dès » ; « Annuler les changements » tant que rien n'est enregistré. `restaurants/la-casbah.tarifs`, `GET /tarifs`. Tout supprimer masque la section et ses liens.
+- **À savoir** : les offres (Réglages) et les tarifs sont indépendants ; un prix commun se change aux deux endroits. Les textes réécrits dans l'admin restent en français dans les autres langues.
+- Menu du haut : passe en menu « burger » sous 1120 px (980 avant) pour loger le nouveau lien.
+- Demande la mise à jour de l'API (`scripts/deploy-vps.sh deploy`).
+
 ## 26 décembre 2026 — Devis groupes réel, adresse
 
 - **Devis groupes / CSE** : le formulaire envoie vraiment la demande (`POST /groupes`, 5 par 10 min et par IP, pot de miel, idempotent). Enregistrée d'abord dans `restaurants/la-casbah/groupRequests`, puis e-mail au restaurant (« Répondre » écrit au client) et accusé de réception au client s'il a donné un e-mail (fr, en, ar). E-mail en échec : relancé par le cron existant (`retry-notifications`), 3 essais au total. Contact contrôlé : téléphone ou e-mail lisible obligatoire.

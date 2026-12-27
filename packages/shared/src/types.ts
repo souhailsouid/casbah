@@ -116,6 +116,8 @@ export interface Restaurant {
   offers?: Offer[];
   /** Carte du restaurant (absent = carte par défaut). */
   menu?: import("./menu.js").Menu;
+  /** Tarifs et formules du spa, des soins et du salon (absent = tarifs par défaut). */
+  tarifs?: import("./tarifs.js").Tarifs;
   /** Infos pratiques (linge, rendez-vous, massage, accès) ; absent = rien d'affiché. */
   infos?: import("./infos.js").Infos;
   /** Carte de fidélité (absent = réglages par défaut, programme fermé). */

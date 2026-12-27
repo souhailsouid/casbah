@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tarifsVisibles } from "@casbah/shared";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { Porte } from "./Icons";
 
 const LIENS: [string, string][] = [
   ["#bains", "Les Bains"],
+  ["#tarifs", "Tarifs"],
   ["#table", "La Table"],
   ["#offrir", "Offrir"],
   ["#groupes", "Groupes & CSE"],
@@ -15,7 +17,8 @@ const LIENS: [string, string][] = [
 
 export default function Nav() {
   const { t, lang, setLang } = useI18n();
-  const { openResa } = useSite();
+  const { openResa, tarifs } = useSite();
+  const avecTarifs = tarifsVisibles(tarifs);
   const [solid, setSolid] = useState(false);
   const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -53,7 +56,7 @@ export default function Nav() {
           </span>
         </a>
         <div className="links">
-          {LIENS.map(([href, label]) => (
+          {LIENS.filter(([href]) => href !== "#tarifs" || avecTarifs).map(([href, label]) => (
             <a key={href} href={href} data-cur>
               {t(label)}
             </a>
@@ -93,6 +96,11 @@ export default function Nav() {
           {t("Les ")}
           <em>{t("Bains")}</em>
         </a>
+        {avecTarifs && (
+          <a href="#tarifs" onClick={() => setMenu(false)}>
+            <em>{t("Tarifs")}</em>
+          </a>
+        )}
         <a href="#table" onClick={() => setMenu(false)}>
           {t("La ")}
           <em>{t("Table")}</em>

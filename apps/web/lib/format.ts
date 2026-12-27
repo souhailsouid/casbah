@@ -13,6 +13,11 @@ export function euros(n: number, lang: string = "fr"): string {
   return lang === "en" ? `€${n}` : n + NBSP + "€";
 }
 
+/** Tarif : « 27 € » si le montant est rond, « 19,90 € » sinon. */
+export function tarif(n: number, lang: string = "fr"): string {
+  return Number.isInteger(n) ? euros(n, lang) : prix(n, lang);
+}
+
 /** Plage horaire : « 9h00 — 14h30 » en français, « 09:00 — 14:30 » dans les autres langues. */
 export function plage([debut, fin]: readonly [number, number], lang: string = "fr"): string {
   const h = (x: number) => (lang === "fr" ? `${Math.floor(x)}h${x % 1 ? "30" : "00"}` : formatHour(x, true));

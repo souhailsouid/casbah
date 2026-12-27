@@ -1,5 +1,6 @@
 "use client";
 
+import { tarifsVisibles } from "@casbah/shared";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { CONTACT, INSTAGRAM_URL } from "@/data/site";
@@ -7,7 +8,7 @@ import { Losange } from "./Icons";
 
 export default function Footer() {
   const { t } = useI18n();
-  const { openDrawer, openResa, infos } = useSite();
+  const { openDrawer, openResa, infos, tarifs } = useSite();
 
   return (
     <footer>
@@ -36,6 +37,11 @@ export default function Footer() {
             <a href="#bains" data-cur>
               {t("Les Bains")}
             </a>
+            {tarifsVisibles(tarifs) && (
+              <a href="#tarifs" data-cur>
+                {t("Tarifs")}
+              </a>
+            )}
             <a href="#table" data-cur>
               {t("La Table")}
             </a>

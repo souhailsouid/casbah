@@ -81,6 +81,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/carte" className={is("/admin/carte") ? "on" : ""}>
               Carte
             </Link>
+            <Link href="/admin/tarifs" className={is("/admin/tarifs") ? "on" : ""}>
+              Tarifs
+            </Link>
             <Link href="/admin/reglages" className={is("/admin/reglages") ? "on" : ""}>
               Réglages
             </Link>

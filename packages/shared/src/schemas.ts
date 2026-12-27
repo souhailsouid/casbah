@@ -112,6 +112,21 @@ export const menuSchema = z.object({
     .max(20),
 });
 
+export const tarifsSchema = z.object({
+  formules: z
+    .array(z.object({ nom: z.string().trim().min(1).max(60), prix: menuPriceSchema, detail: z.string().trim().max(160), note: z.string().trim().max(120) }))
+    .max(12),
+  rubriques: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(40),
+        titre: z.string().trim().min(1).max(60),
+        lignes: z.array(z.object({ nom: z.string().trim().min(1).max(80), prix: menuPriceSchema.nullable(), des: z.boolean() })).max(60),
+      }),
+    )
+    .max(12),
+});
+
 const infoLine = z.string().trim().max(240);
 
 export const infosSchema = z.object({
@@ -132,6 +147,7 @@ export const restaurantUpdateSchema = z.object({
   settings: settingsSchema.optional(),
   offers: offersSchema.optional(),
   menu: menuSchema.optional(),
+  tarifs: tarifsSchema.optional(),
   infos: infosSchema.optional(),
   loyalty: loyaltySettingsSchema.optional(),
 });

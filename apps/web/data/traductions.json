@@ -1366,5 +1366,193 @@
  "Avec votre e-mail, vous recevez la confirmation de votre demande et le devis par écrit.": [
   "With your email, you receive an acknowledgement of your request and the quote in writing.",
   "عبر بريدكم الإلكتروني تتلقون إشعار استلام طلبكم وعرض السعر مكتوبًا."
+ ],
+ "Tarifs": [
+  "Prices",
+  "الأسعار"
+ ],
+ "Tarifs et ": [
+  "Prices and ",
+  "الأسعار "
+ ],
+ "formules": [
+  "packages",
+  "والباقات"
+ ],
+ "dès {prix}": [
+  "from {prix}",
+  "ابتداءً من {prix}"
+ ],
+ "Formule 1": [
+  "Package 1",
+  "الباقة 1"
+ ],
+ "Formule 2": [
+  "Package 2",
+  "الباقة 2"
+ ],
+ "Formule 3": [
+  "Package 3",
+  "الباقة 3"
+ ],
+ "Accès spa, gommage et massage de 20 minutes": [
+  "Spa access, scrub and 20-minute massage",
+  "دخول السبا وتقشير وتدليك لمدة 20 دقيقة"
+ ],
+ "Accès spa, gommage, massage de 20 minutes, manucure et pédicure": [
+  "Spa access, scrub, 20-minute massage, manicure and pedicure",
+  "دخول السبا وتقشير وتدليك لمدة 20 دقيقة ومانيكير وباديكير"
+ ],
+ "Accès spa, gommage et soin corporel (enveloppement)": [
+  "Spa access, scrub and body treatment (wrap)",
+  "دخول السبا وتقشير وعناية بالجسم (لفّ الجسم)"
+ ],
+ "Espace bien-être": [
+  "Wellness area",
+  "ركن العافية"
+ ],
+ "Accès spa": [
+  "Spa access",
+  "دخول السبا"
+ ],
+ "Savonnage": [
+  "Soap wash",
+  "الغسل بالصابون"
+ ],
+ "Soins du corps": [
+  "Body treatments",
+  "العناية بالجسم"
+ ],
+ "Massage, 20 minutes": [
+  "Massage, 20 minutes",
+  "تدليك، 20 دقيقة"
+ ],
+ "Massage, 30 minutes": [
+  "Massage, 30 minutes",
+  "تدليك، 30 دقيقة"
+ ],
+ "Massage, 45 minutes": [
+  "Massage, 45 minutes",
+  "تدليك، 45 دقيقة"
+ ],
+ "Enveloppement du corps": [
+  "Body wrap",
+  "لفّ الجسم"
+ ],
+ "Cryothérapie et beauté": [
+  "Cryotherapy and beauty",
+  "العلاج بالتبريد والتجميل"
+ ],
+ "Cryothérapie, la séance": [
+  "Cryotherapy, single session",
+  "العلاج بالتبريد، جلسة واحدة"
+ ],
+ "Cryothérapie, cinq séances": [
+  "Cryotherapy, five sessions",
+  "العلاج بالتبريد، خمس جلسات"
+ ],
+ "Mains et pieds": [
+  "Hands and feet",
+  "اليدان والقدمان"
+ ],
+ "Soin des mains": [
+  "Hand treatment",
+  "العناية باليدين"
+ ],
+ "Soin des pieds": [
+  "Foot treatment",
+  "العناية بالقدمين"
+ ],
+ "Visage et épilation": [
+  "Face and hair removal",
+  "الوجه وإزالة الشعر"
+ ],
+ "Soin du visage": [
+  "Facial",
+  "العناية بالوجه"
+ ],
+ "Épilation visage complet": [
+  "Hair removal, full face",
+  "إزالة شعر الوجه كاملًا"
+ ],
+ "Épilation, une zone du visage": [
+  "Hair removal, one facial area",
+  "إزالة الشعر، منطقة واحدة من الوجه"
+ ],
+ "Sourcils, épilation et coloration": [
+  "Eyebrows, shaping and tinting",
+  "الحاجبان، تشكيل وصبغ"
+ ],
+ "Coloration des sourcils": [
+  "Eyebrow tinting",
+  "صبغ الحاجبين"
+ ],
+ "Épilation des aisselles": [
+  "Hair removal, underarms",
+  "إزالة شعر الإبطين"
+ ],
+ "Épilation demi-jambes": [
+  "Hair removal, half leg",
+  "إزالة شعر نصف الساقين"
+ ],
+ "Épilation des bras": [
+  "Hair removal, arms",
+  "إزالة شعر الذراعين"
+ ],
+ "Le salon": [
+  "The salon",
+  "الصالون"
+ ],
+ "Coupe homme": [
+  "Men's haircut",
+  "قص شعر الرجال"
+ ],
+ "Barbe": [
+  "Beard",
+  "اللحية"
+ ],
+ "Masque visage": [
+  "Face mask",
+  "قناع الوجه"
+ ],
+ "Bougie": [
+  "Ear candle",
+  "شمعة الأذن"
+ ],
+ "Épilation nez et oreilles": [
+  "Hair removal, nose and ears",
+  "إزالة شعر الأنف والأذنين"
+ ],
+ "Brushing, selon la longueur": [
+  "Blow-dry, depending on length",
+  "تصفيف الشعر، حسب الطول"
+ ],
+ "Soin des cheveux": [
+  "Hair treatment",
+  "العناية بالشعر"
+ ],
+ "Coupe enfant, moins de 10 ans": [
+  "Children's haircut, under 10",
+  "قص شعر الأطفال، أقل من 10 سنوات"
+ ],
+ "Le Rituel + savonnage": [
+  "The Ritual + soap wash",
+  "الطقس + الغسل بالصابون"
+ ],
+ "Hammam, sauna, bain froid et gommage au gant kessa": [
+  "Hammam, sauna, cold plunge and kessa glove scrub",
+  "حمّام وساونا وحوض بارد وتقشير بقفاز الكيسة"
+ ],
+ "Hammam, sauna, bain froid, gommage au gant kessa et savonnage": [
+  "Hammam, sauna, cold plunge, kessa glove scrub and soap wash",
+  "حمّام وساونا وحوض بارد وتقشير بقفاز الكيسة وغسل بالصابون"
+ ],
+ "Gommage": [
+  "Scrub",
+  "التقشير"
+ ],
+ "70 € avec un massage de 30 minutes": [
+  "€70 with a 30-minute massage",
+  "70 € مع تدليك لمدة 30 دقيقة"
  ]
 }

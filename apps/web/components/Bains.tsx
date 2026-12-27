@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { TEMPERATURES } from "@/data/site";
 import { euros } from "@/lib/format";
+import Tarifs from "./Tarifs";
 
 export default function Bains() {
   const { t, lang } = useI18n();
@@ -93,6 +94,8 @@ export default function Bains() {
           </p>
         </div>
       </section>
+
+      <Tarifs />
 
       <div className="interlude" aria-hidden="true">
         <div className="irail">
