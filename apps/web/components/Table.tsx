@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { selectionAccueil } from "@casbah/shared";
 import { prix } from "@/lib/format";
 import { Fleche } from "./Icons";
+import { HorairesRestaurant } from "./Horaires";
 
 export default function Table() {
   const { t, lang } = useI18n();
@@ -17,14 +19,10 @@ export default function Table() {
         <div className="grid">
           <div>
             <div className="chap-head" style={{ marginBottom: 0 }}>
-              <div className="eyebrow" data-rv>
-                <span className="rule" />
-                <span>{t("CHAPITRE II")}</span>
-              </div>
-              <h2 data-rv style={{ "--d": ".1s" } as React.CSSProperties}>
+              <h1 className="titre" data-rv>
                 {t("La table aux saveurs ")}
                 <em>{t("d'Orient")}</em>.
-              </h2>
+              </h1>
               <p className="chap-copy" data-rv style={{ "--d": ".2s" } as React.CSSProperties}>
                 {t("Brochettes, tagines mijotés, couscous le vendredi. On y vient enveloppé dans son peignoir après le hammam — ou juste pour la table.")}
               </p>
@@ -49,6 +47,12 @@ export default function Table() {
               </span>
               <Fleche />
             </button>
+            <div className="table-infos">
+              <HorairesRestaurant />
+              <Link className="btn ghost" href="/contact#acces" data-cur>
+                <span>{t("NOUS TROUVER")}</span>
+              </Link>
+            </div>
           </div>
           <div className="carte" data-rv style={{ "--d": ".2s" } as React.CSSProperties}>
             <div className="head">{t("NOS SPÉCIALITÉS")}</div>

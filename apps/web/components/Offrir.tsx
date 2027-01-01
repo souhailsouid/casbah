@@ -65,16 +65,12 @@ export default function Offrir() {
       <div className="ctn">
         <div className="grid">
           <div>
-            <div className="eyebrow" data-rv>
-              <span className="rule" />
-              <span>{t("CHAPITRE III")}</span>
-            </div>
-            <h2 data-rv style={{ "--d": ".1s", marginTop: 18 } as React.CSSProperties}>
+            <h1 className="titre" data-rv>
               {t("Offrir une ")}
               <em>{t("évasion")}</em>.
-            </h2>
+            </h1>
             <p className="chap-copy" data-rv style={{ "--d": ".2s", marginTop: 20 } as React.CSSProperties}>
-              {t("La carte cadeau La Casbah s'achète en trois clics et arrive immédiatement par e-mail — un hammam, un dîner, ou les deux.")}
+              {t("La carte cadeau La Casbah : un hammam, un dîner, ou les deux. Choisissez le montant, nous nous occupons du reste.")}
             </p>
             <div className="chips" data-rv style={{ "--d": ".3s" } as React.CSSProperties}>
               {montantsCadeau(forfaits).map(({ montant: m }) => (
@@ -85,7 +81,7 @@ export default function Offrir() {
             </div>
             <a
               className="btn"
-              href="#offrir"
+              href="/offrir"
               data-mag
               data-cur
               data-rv

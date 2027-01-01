@@ -1,6 +1,7 @@
 "use client";
 
 import { tarifsVisibles } from "@casbah/shared";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { CONTACT, INSTAGRAM_URL } from "@/data/site";
@@ -8,7 +9,7 @@ import { Losange } from "./Icons";
 
 export default function Footer() {
   const { t } = useI18n();
-  const { openDrawer, openResa, infos, tarifs } = useSite();
+  const { openResa, infos, tarifs } = useSite();
 
   return (
     <footer>
@@ -30,36 +31,29 @@ export default function Footer() {
             <span className="l">{t("LE LIEU")}</span>
             <span>{infos.adresse}</span>
             <span>{CONTACT.ville}</span>
-            <span>{CONTACT.telephone}</span>
+            {/\d/.test(CONTACT.telephone) && <span dir="ltr">{CONTACT.telephone}</span>}
           </div>
           <div className="foot-col">
             <span className="l">{t("DÉCOUVRIR")}</span>
-            <a href="#bains" data-cur>
-              {t("Les Bains")}
-            </a>
+            <Link href="/hammam" data-cur>
+              {t("Le hammam")}
+            </Link>
+            <Link href="/restaurant" data-cur>
+              {t("Le restaurant")}
+            </Link>
             {tarifsVisibles(tarifs) && (
-              <a href="#tarifs" data-cur>
+              <Link href="/tarifs" data-cur>
                 {t("Tarifs")}
-              </a>
+              </Link>
             )}
-            <a href="#table" data-cur>
-              {t("La Table")}
-            </a>
-            <a
-              href="#offrir"
-              data-cur
-              onClick={(e) => {
-                e.preventDefault();
-                openDrawer("gift");
-              }}
-            >
+            <Link href="/offrir" data-cur>
               {t("Cartes cadeaux")}
-            </a>
+            </Link>
           </div>
           <div className="foot-col">
             <span className="l">{t("RÉSERVER")}</span>
             <a
-              href="#bains"
+              href="/hammam"
               data-cur
               onClick={(e) => {
                 e.preventDefault();
@@ -68,9 +62,12 @@ export default function Footer() {
             >
               {t("Choisir un créneau")}
             </a>
-            <a href="#groupes" data-cur>
-              {t("Groupes & CSE")}
-            </a>
+            <Link href="/groupes" data-cur>
+              {t("Groupes")}
+            </Link>
+            <Link href="/contact" data-cur>
+              {t("Nous contacter")}
+            </Link>
           </div>
           <div className="foot-col">
             <span className="l">{t("SUIVEZ-NOUS")}</span>
@@ -87,6 +84,7 @@ export default function Footer() {
           <span>{t("LA CASBAH — PLUS QU'UN REPAS, UNE EXPÉRIENCE.")}</span>
           <span className="rule" />
         </div>
+        <p className="demo-note">{t("Site de démonstration — prix, avis et horaires fictifs, à valider avec l'établissement.")}</p>
       </div>
     </footer>
   );

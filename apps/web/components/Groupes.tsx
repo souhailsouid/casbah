@@ -16,19 +16,19 @@ export default function Groupes() {
               <span className="rule" />
               <span>{t("GROUPES · EVJF · COMITÉS D'ENTREPRISE")}</span>
             </div>
-            <h2 style={{ fontSize: "clamp(30px, 3.6vw, 46px)" }}>
+            <h1 className="titre" style={{ fontSize: "clamp(30px, 3.6vw, 46px)" }}>
               {t("Privatisez le hammam,")}
               <br />
               {t("restez pour le ")}
               <em>{t("dîner")}</em>.
-            </h2>
+            </h1>
             <p className="chap-copy">
               {t("Rituel en groupe puis table dressée pour vous — l'offre idéale pour les entreprises. Devis sous 24 h, à partir de 8 personnes.")}
             </p>
           </div>
           <a
             className="btn ghost"
-            href="#groupes"
+            href="/groupes"
             data-mag
             data-cur
             onClick={(e) => {

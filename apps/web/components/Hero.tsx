@@ -5,6 +5,7 @@ import { useSite } from "@/lib/site-context";
 import { MARQUEE } from "@/data/site";
 import { euros } from "@/lib/format";
 import { Etoile4 } from "./Icons";
+import Portes from "./Portes";
 
 export default function Hero() {
   const { t, lang } = useI18n();
@@ -47,10 +48,11 @@ export default function Hero() {
           <p className="hero-sub" data-rv style={{ "--d": ".35s" } as React.CSSProperties}>
             {t("Le seul hammam d'Île-de-France où le rituel se termine autour d'un tajine. Vapeur, savon noir, thé à la menthe — et la carte de notre restaurant.")}
           </p>
+          <Portes />
           <div className="hero-cta" data-rv style={{ "--d": ".5s" } as React.CSSProperties}>
             <a
               className="btn"
-              href="#bains"
+              href="/hammam"
               data-mag
               data-cur
               onClick={(e) => {
@@ -62,15 +64,6 @@ export default function Hero() {
                 {t("RÉSERVER LE RITUEL SIGNATURE")} — {euros(rituel.prix, lang)}
               </span>
             </a>
-            <a className="btn ghost" href="#bains" data-mag data-cur>
-              <span>{t("DÉCOUVRIR LES BAINS")}</span>
-            </a>
-          </div>
-        </div>
-        <div className="scroll-cue" aria-hidden="true">
-          <small>{t("DÉFILER")}</small>
-          <div className="track">
-            <i />
           </div>
         </div>
       </header>

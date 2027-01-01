@@ -1,24 +1,27 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { tarifsVisibles } from "@casbah/shared";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { Porte } from "./Icons";
 
-const LIENS: [string, string][] = [
-  ["#bains", "Les Bains"],
-  ["#tarifs", "Tarifs"],
-  ["#table", "La Table"],
-  ["#offrir", "Offrir"],
-  ["#groupes", "Groupes & CSE"],
-  ["#infos", "Infos"],
+const LIENS = [
+  { href: "/hammam", nom: "Le hammam" },
+  { href: "/restaurant", nom: "Le restaurant" },
+  { href: "/tarifs", nom: "Tarifs" },
+  { href: "/offrir", nom: "Cartes cadeaux" },
+  { href: "/groupes", nom: "Groupes" },
+  { href: "/contact", nom: "Contact" },
 ];
 
 export default function Nav() {
   const { t, lang, setLang } = useI18n();
   const { openResa, tarifs } = useSite();
-  const avecTarifs = tarifsVisibles(tarifs);
+  const page = usePathname();
+  const liens = LIENS.filter((l) => l.href !== "/tarifs" || tarifsVisibles(tarifs));
   const [solid, setSolid] = useState(false);
   const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -48,18 +51,18 @@ export default function Nav() {
   return (
     <>
       <nav id="nav" className={(solid ? "solid " : "") + (hide ? "hide" : "")}>
-        <a className="brand" href="#hero" aria-label="La Casbah — accueil">
+        <Link className="brand" href="/" aria-label="La Casbah — accueil">
           <Porte size={24} />
           <span className="word">
             <b>LA CASBAH</b>
             <small>{t("HAMMAM · SPA · RESTAURANT")}</small>
           </span>
-        </a>
+        </Link>
         <div className="links">
-          {LIENS.filter(([href]) => href !== "#tarifs" || avecTarifs).map(([href, label]) => (
-            <a key={href} href={href} data-cur>
-              {t(label)}
-            </a>
+          {liens.map((l) => (
+            <Link key={l.href} href={l.href} aria-current={page === l.href ? "page" : undefined} data-cur>
+              {t(l.nom)}
+            </Link>
           ))}
         </div>
         <div className="nav-right">
@@ -70,7 +73,7 @@ export default function Nav() {
           </select>
           <a
             className="btn sm"
-            href="#bains"
+            href="/hammam"
             data-mag
             data-cur
             onClick={(e) => {
@@ -92,28 +95,21 @@ export default function Nav() {
         <button className="close" aria-label={t("Fermer le menu")} onClick={() => setMenu(false)}>
           ×
         </button>
-        <a href="#bains" onClick={() => setMenu(false)}>
-          {t("Les ")}
-          <em>{t("Bains")}</em>
-        </a>
-        {avecTarifs && (
-          <a href="#tarifs" onClick={() => setMenu(false)}>
-            <em>{t("Tarifs")}</em>
-          </a>
-        )}
-        <a href="#table" onClick={() => setMenu(false)}>
-          {t("La ")}
-          <em>{t("Table")}</em>
-        </a>
-        <a href="#offrir" onClick={() => setMenu(false)}>
-          <em>{t("Offrir")}</em>
-        </a>
-        <a href="#groupes" onClick={() => setMenu(false)}>
-          {t("Groupes & CSE")}
-        </a>
-        <a href="#infos" onClick={() => setMenu(false)}>
-          {t("Infos pratiques")}
-        </a>
+        {[{ href: "/", nom: "Accueil" }, ...liens].map((l) => (
+          <Link key={l.href} href={l.href} aria-current={page === l.href ? "page" : undefined} onClick={() => setMenu(false)}>
+            {t(l.nom)}
+          </Link>
+        ))}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setMenu(false);
+            openResa(null);
+          }}
+        >
+          <span>{t("RÉSERVER")}</span>
+        </button>
       </div>
     </>
   );

@@ -12,7 +12,13 @@ export default function Loader() {
       setDone(true);
       document.getElementById("h1")?.classList.add("in");
     };
-    if (reduced) {
+    // L'écran d'ouverture ne passe qu'une fois par visite : ensuite, la page s'affiche tout de suite.
+    let vu = false;
+    try {
+      vu = sessionStorage.getItem("casbah-ouverture") === "1";
+      sessionStorage.setItem("casbah-ouverture", "1");
+    } catch {}
+    if (reduced || vu) {
       finish();
       return;
     }

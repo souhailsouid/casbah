@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -8,12 +9,18 @@ import { useEffect } from "react";
  * apparitions au défilement, compteurs, barre de progression, parallaxe, fond vert sur « La Table ».
  */
 export default function Effects() {
+  const page = usePathname();
+
+  // Relancé à chaque changement de page : les éléments à animer ne sont plus les mêmes.
   useEffect(() => {
     const body = document.body;
     body.classList.add("js");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    const cleanups: (() => void)[] = [];
+    const cleanups: (() => void)[] = [() => body.classList.remove("halo-big")];
+
+    // Retour sur l'accueil : l'écran d'ouverture est déjà passé, le titre apparaît tout de suite.
+    if (document.getElementById("loader")?.classList.contains("done")) document.getElementById("h1")?.classList.add("in");
 
     /* ---------- apparitions ---------- */
     const io = new IntersectionObserver(
@@ -196,7 +203,7 @@ export default function Effects() {
     }
 
     return () => cleanups.forEach((fn) => fn());
-  }, []);
+  }, [page]);
 
   return (
     <>

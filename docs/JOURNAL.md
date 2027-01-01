@@ -2,6 +2,16 @@
 
 _Ce qui a été fait, pourquoi, et ce qui a été vérifié. Du plus récent au plus ancien. Exploitation courante : [EXPLOITATION.md](EXPLOITATION.md)._
 
+## 1er janvier 2027 — Une page par activité
+Retours d'Eden (messages vocaux du 27 décembre) : la page unique était trop longue.
+- Pages `/hammam`, `/restaurant`, `/tarifs`, `/offrir`, `/groupes`, `/contact` (dossier `app/(site)`, cadre commun dans `layout.tsx`). L'accueil garde le titre, quatre portes d'entrée (`Portes.tsx`), les avis et la fidélité.
+- « Défiler » et le grand texte défilant entre les bains et la table sont retirés, ainsi que les mentions « Chapitre ».
+- Anciens liens (`/#bains` dans les e-mails, etc.) redirigés vers la bonne page : `AnciensLiens.tsx`.
+- Téléphone : le bouton du menu sortait de l'écran (déjà le cas en ligne). RÉSERVER passe dans le menu sous 560 px.
+- Suite à l'audit d'interface du même jour : bouton « Réserver » visible sur chaque offre ; températures sur une rangée au téléphone ; horaires femmes / hommes sur la page hammam et horaires du restaurant sur sa page (`Horaires.tsx`) ; bas de page réduit ; petits textes agrandis ; menu « Cartes cadeaux » et « Groupes » ; écran d'ouverture une seule fois par visite ; menu en « burger » sous 1300 px.
+- Retirés de l'accueil : les trois avis et la note Google, qui étaient inventés (`Avis.tsx` gardé pour de vrais avis). La page cadeaux ne promet plus un envoi immédiat par e-mail. « [TÉLÉPHONE] » n'apparaît plus tant que le numéro manque.
+- En attente du restaurant : salon et salon homme, réservation de table, téléphone et e-mail, histoire de la maison.
+
 ## 27 décembre 2026 — Section « Tarifs et formules », modifiable dans l'admin
 
 - **Site** : nouvelle section après « Les Bains » (`components/Tarifs.tsx`), lien « Tarifs » dans les menus et le pied de page, en français, anglais et arabe.

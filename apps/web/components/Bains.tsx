@@ -1,14 +1,17 @@
 "use client";
 
+import Link from "next/link";
+import { tarifsVisibles } from "@casbah/shared";
 import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/lib/site-context";
 import { TEMPERATURES } from "@/data/site";
 import { euros } from "@/lib/format";
-import Tarifs from "./Tarifs";
+import { HorairesBains, TitreHoraires } from "./Horaires";
+import { Fleche } from "./Icons";
 
 export default function Bains() {
   const { t, lang } = useI18n();
-  const { openResa, forfaits, infos } = useSite();
+  const { openResa, forfaits, infos, tarifs } = useSite();
   const details = [
     { titre: "PEIGNOIR, SERVIETTE & MULES", texte: infos.linge },
     { titre: "RENDEZ-VOUS", texte: infos.rendezVous },
@@ -16,17 +19,13 @@ export default function Bains() {
   ].filter((x) => x.texte);
 
   return (
-    <>
-      <section id="bains">
+    <section id="bains">
         <div className="ctn">
           <div className="chap-head">
-            <div className="eyebrow" data-rv>
-              <span className="rule" />
-              <span>{t("CHAPITRE I")}</span>
-            </div>
-            <h2 data-rv style={{ "--d": ".1s" } as React.CSSProperties}>
-              {t("Les Bains")}
-            </h2>
+            <h1 className="titre" data-rv>
+              {t("Le ")}
+              <em>{t("hammam")}</em>.
+            </h1>
           </div>
 
           <div className="temps" data-rv>
@@ -76,6 +75,9 @@ export default function Bains() {
                   </div>
                   <div className="duree">{f.duree}</div>
                 </div>
+                <span className="resa">
+                  {t("RÉSERVER")} <Fleche />
+                </span>
               </article>
             ))}
           </div>
@@ -89,23 +91,21 @@ export default function Bains() {
               ))}
             </dl>
           )}
+          {tarifsVisibles(tarifs) && (
+            <Link className="btn ghost voir-tarifs" href="/tarifs" data-cur>
+              <span>{t("VOIR TOUS LES TARIFS")}</span>
+            </Link>
+          )}
+          <div className="bloc-horaires">
+            <TitreHoraires />
+            <div className="infos-grid">
+              <HorairesBains />
+            </div>
+          </div>
           <p className="bains-note" data-rv>
             {t("Massages & soins à la carte sur place — gommage 15 €, massage relaxant à partir de 35 €.")}
           </p>
         </div>
-      </section>
-
-      <Tarifs />
-
-      <div className="interlude" aria-hidden="true">
-        <div className="irail">
-          {[0, 1].map((n) => (
-            <div className="big" key={n}>
-              {t("la vapeur, le gommage,")} <b>{t("puis la table")}</b> —{" "}
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
+    </section>
   );
 }

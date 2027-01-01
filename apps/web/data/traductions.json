@@ -1554,5 +1554,61 @@
  "70 € avec un massage de 30 minutes": [
   "€70 with a 30-minute massage",
   "70 € مع تدليك لمدة 30 دقيقة"
+ ],
+ "Le hammam": [
+  "The hammam",
+  "الحمّام"
+ ],
+ "hammam": [
+  "hammam",
+  "الحمّام"
+ ],
+ "Le restaurant": [
+  "The restaurant",
+  "المطعم"
+ ],
+ "formule à {prix}": [
+  "set menu {prix}",
+  "قائمة بسعر {prix}"
+ ],
+ "Devis sous 24 h": [
+  "Quote within 24h",
+  "عرض سعر خلال 24 ساعة"
+ ],
+ "VOIR TOUS LES TARIFS": [
+  "SEE ALL PRICES",
+  "جميع الأسعار"
+ ],
+ "Nous contacter": [
+  "Contact us",
+  "اتصل بنا"
+ ],
+ "Contact": [
+  "Contact",
+  "اتصل بنا"
+ ],
+ "Accueil": [
+  "Home",
+  "الرئيسية"
+ ],
+ "RÉSERVER LE HAMMAM": [
+  "BOOK THE HAMMAM",
+  "احجز الحمّام"
+ ],
+ "Groupes": [
+  "Groups",
+  "مجموعات"
+ ],
+ "NOUS TROUVER": [
+  "FIND US",
+  "موقعنا"
+ ],
+ "Hammam, dîner, ou les deux": [
+  "Hammam, dinner, or both",
+  "حمّام، عشاء، أو كلاهما"
+ ],
+ "La carte cadeau La Casbah : un hammam, un dîner, ou les deux. Choisissez le montant, nous nous occupons du reste.": [
+  "The La Casbah gift card: a hammam, a dinner, or both. Choose the amount and we take care of the rest.",
+  "بطاقة هدية لا كسبة: حمّام، عشاء، أو كلاهما. اختر المبلغ ونحن نتكفّل بالباقي."
  ]
 }

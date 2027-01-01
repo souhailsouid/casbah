@@ -24,10 +24,10 @@ export default function Tarifs() {
     <section id="tarifs">
       <div className="ctn">
         <div className="chap-head">
-          <h2 data-rv>
+          <h1 className="titre" data-rv>
             {t("Tarifs et ")}
             <em>{t("formules")}</em>.
-          </h2>
+          </h1>
         </div>
 
         {formules.length > 0 && (
