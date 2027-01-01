@@ -280,26 +280,22 @@ section { position: relative; padding: clamp(110px, 14vh, 170px) 0; scroll-margi
 .eyebrow .rule { height: 1px; background: var(--or-dim); flex-grow: 0; width: 44px; }
 h1.titre, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: clamp(40px, 5.4vw, 72px); line-height: 1.08; color: var(--sable); text-wrap: balance; }
 h2 em { font-style: italic; color: var(--or); }
-main > section:first-child { padding-top: clamp(120px, 18vh, 180px); min-height: 78svh; }
+main > section:first-child { padding-top: clamp(104px, 13.5vh, 136px); min-height: 78svh; }
+main > section:first-child .chap-head { margin-bottom: clamp(28px, 4.5vh, 48px); }
 .sous-titre { font-size: clamp(28px, 3.2vw, 40px); margin-bottom: 30px; }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .voir-tarifs { margin-top: 36px; }
 .chap-copy { max-width: 520px; font-size: 16.5px; }
 
 /* ---------- bains ---------- */
-.temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--or-dim); border: 1px solid var(--or-dim); margin-bottom: clamp(48px, 7vh, 72px); }
-.temp { background: var(--noir); transition: background 1.4s var(--ease); padding: 30px 20px 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.temp .n { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: clamp(40px, 5vw, 64px); color: var(--sable); line-height: 1; font-variant-numeric: tabular-nums; }
-.temp .n sup { font-family: "Figtree", sans-serif; font-size: .28em; font-weight: 500; color: var(--or); vertical-align: 1.35em; margin-left: 4px; letter-spacing: .04em; }
-.temp .l { font-family: "Marcellus", serif; font-size: 12.5px; letter-spacing: .3em; color: var(--or); }
-.temp .d { font-size: 13.5px; color: var(--creme); }
-@media (max-width: 640px) {
-  .temps { margin-bottom: 34px; }
-  .temp { padding: 16px 6px 14px; gap: 4px; }
-  .temp .n { font-size: 34px; }
-  .temp .l { font-size: 10.5px; letter-spacing: .14em; }
-  .temp .d { display: none; }
-}
+.bains-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: clamp(30px, 4.5vh, 44px); }
+.temps { display: grid; grid-template-columns: repeat(3, auto); gap: 1px; background: var(--or-dim); border: 1px solid var(--or-dim); }
+.temp { background: var(--noir); transition: background 1.4s var(--ease); padding: 12px clamp(14px, 2.4vw, 30px) 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.temp .n { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: 32px; color: var(--sable); line-height: 1; font-variant-numeric: tabular-nums; }
+.temp .n sup { font-family: "Figtree", sans-serif; font-size: .34em; font-weight: 500; color: var(--or); vertical-align: 1.2em; margin-left: 3px; letter-spacing: .04em; }
+.temp .l { font-family: "Marcellus", serif; font-size: 11px; letter-spacing: .2em; color: var(--or); white-space: nowrap; }
+.temp .d { display: none; }
+@media (max-width: 640px) { .temps { width: 100%; grid-template-columns: repeat(3, 1fr); } .temp .l { letter-spacing: .12em; } }
 
 /* Cartes de même hauteur quel que soit le nombre de caractéristiques (2 à 4), en colonnes comme empilées. */
 .forfaits { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-auto-rows: 1fr; gap: 22px; }
@@ -307,26 +303,24 @@ main > section:first-child { padding-top: clamp(120px, 18vh, 180px); min-height:
   position: relative;
   background: linear-gradient(170deg, var(--brun-2), var(--brun));
   border: 1px solid rgba(201,164,92,.22);
-  padding: 40px 36px 34px;
+  padding: 30px 32px 26px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  min-height: 380px;
+  gap: 13px;
   cursor: pointer;
   transition: transform .6s var(--ease), border-color .6s, box-shadow .6s;
 }
 .forfait:hover { transform: translateY(-8px); border-color: var(--or); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
-.forfait .num { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 20px; color: var(--or-dim); }
-.forfait h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 30px; color: var(--sable); line-height: 1.15; max-width: 6.6em; min-height: 2.3em; text-wrap: balance; overflow-wrap: anywhere; }
+.forfait h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 27px; color: var(--sable); line-height: 1.15; max-width: 6.6em; min-height: 2.3em; text-wrap: balance; overflow-wrap: anywhere; }
 .forfait p { font-size: 14.5px; color: var(--creme-2); }
 .forfait .desc { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 17.5px; line-height: 1.3; color: var(--or-2); min-height: 2.6em; margin-top: -6px; text-wrap: balance; }
 .forfait li { overflow-wrap: anywhere; }
 .forfait .duree { white-space: nowrap; }
-.forfait ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
+.forfait ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .forfait li { display: flex; align-items: baseline; gap: 12px; font-size: 14px; color: var(--creme); }
 .forfait li::before { content: ""; width: 14px; height: 1px; background: var(--or); flex-shrink: 0; transform: translateY(-4px); }
-.forfait .foot { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid rgba(201,164,92,.18); padding-top: 20px; }
-.forfait .prix { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 44px; color: var(--or); line-height: 1; transition: color .4s; }
+.forfait .foot { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid rgba(201,164,92,.18); padding-top: 14px; }
+.forfait .prix { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 38px; color: var(--or); line-height: 1; transition: color .4s; }
 .forfait:hover .prix { color: var(--or-2); }
 .forfait .prix small { font-family: "Figtree", sans-serif; font-size: 12px; color: var(--creme-2); letter-spacing: .05em; }
 .forfait .duree { font-size: 13.5px; letter-spacing: .08em; color: var(--creme); }
@@ -335,7 +329,6 @@ main > section:first-child { padding-top: clamp(120px, 18vh, 180px); min-height:
 .forfait .resa { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--or); padding: 13px 16px; font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--or); transition: background .4s, color .4s; }
 .forfait:hover .resa, .forfait.star .resa { background: var(--or); color: var(--noir); }
 .forfait:hover .resa svg path, .forfait.star .resa svg path { stroke: var(--noir); }
-@media (max-width: 640px) { .forfait { min-height: 0; padding: 34px 26px 26px; } }
 .bloc-horaires { margin-top: clamp(56px, 8vh, 84px); }
 .table-infos { margin-top: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 26px; }
 .table-infos .info { align-self: stretch; }

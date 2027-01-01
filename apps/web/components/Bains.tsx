@@ -21,24 +21,23 @@ export default function Bains() {
   return (
     <section id="bains">
         <div className="ctn">
-          <div className="chap-head">
+          <div className="bains-tete">
             <h1 className="titre" data-rv>
               {t("Le ")}
               <em>{t("hammam")}</em>.
             </h1>
-          </div>
-
-          <div className="temps" data-rv>
-            {TEMPERATURES.map((tp) => (
-              <div className="temp" key={tp.label}>
-                <div className="n">
-                  <span data-count={tp.valeur}>0</span>
-                  <sup>°C</sup>
+            <div className="temps" data-rv>
+              {TEMPERATURES.map((tp) => (
+                <div className="temp" key={tp.label}>
+                  <div className="n">
+                    <span data-count={tp.valeur}>0</span>
+                    <sup>°C</sup>
+                  </div>
+                  <div className="l">{t(tp.label)}</div>
+                  <div className="d">{t(tp.detail)}</div>
                 </div>
-                <div className="l">{t(tp.label)}</div>
-                <div className="d">{t(tp.detail)}</div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div className="forfaits">
@@ -61,7 +60,6 @@ export default function Bains() {
                 }}
               >
                 {f.star && <div className="tag">{t("LE PLUS CHOISI")}</div>}
-                <div className="num">{f.num}</div>
                 <h3>{t(f.titre)}</h3>
                 <p className="desc">{t(f.description)}</p>
                 <ul>

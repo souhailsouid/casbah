@@ -9,6 +9,7 @@ Retours d'Eden (messages vocaux du 27 décembre) : la page unique était trop lo
 - Anciens liens (`/#bains` dans les e-mails, etc.) redirigés vers la bonne page : `AnciensLiens.tsx`.
 - Téléphone : le bouton du menu sortait de l'écran (déjà le cas en ligne). RÉSERVER passe dans le menu sous 560 px.
 - Suite à l'audit d'interface du même jour : bouton « Réserver » visible sur chaque offre ; températures sur une rangée au téléphone ; horaires femmes / hommes sur la page hammam et horaires du restaurant sur sa page (`Horaires.tsx`) ; bas de page réduit ; petits textes agrandis ; menu « Cartes cadeaux » et « Groupes » ; écran d'ouverture une seule fois par visite ; menu en « burger » sous 1300 px.
+- Page hammam : titre et températures sur une même ligne, cartes resserrées ; les trois offres, leurs prix et « Réserver » tiennent sans défiler sur ordinateur (vérifié à 1920 × 958 et 1366 × 660).
 - Retirés de l'accueil : les trois avis et la note Google, qui étaient inventés (`Avis.tsx` gardé pour de vrais avis). La page cadeaux ne promet plus un envoi immédiat par e-mail. « [TÉLÉPHONE] » n'apparaît plus tant que le numéro manque.
 - En attente du restaurant : salon et salon homme, réservation de table, téléphone et e-mail, histoire de la maison.
 
